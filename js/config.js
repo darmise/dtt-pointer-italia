@@ -1,0 +1,37 @@
+// Parametri del solo client (sensori e interfaccia).
+// Parametri di calcolo (distanze, antenne, propagazione) stanno nel backend: backend/config.py.
+export const CONFIG = {
+  gps: {
+    minMoveMeters: 25, // sotto questa soglia il fix viene ignorato
+    goodAccuracyM: 15,
+    // La lista impianti si calcola solo con un fix preciso. Se dopo `fallbackAfterMs`
+    // la precisione non è raggiunta (es. al chiuso), si usa il fix migliore disponibile.
+    requiredAccuracyM: 25,
+    fallbackAfterMs: 30000
+  },
+
+  compass: {
+    // Declinazione magnetica media indicativa per l'Italia (~ +3.5° Est).
+    // Varia di qualche grado fra regioni e nel tempo.
+    magneticDeclinationDeg: 3.5,
+    smoothing: 0.25, // 0..1, più alto = più reattivo
+    alignToleranceDeg: 4,
+    noDataTimeoutMs: 2500
+  },
+  // Parametri di calcolo (erano nel backend Python)
+  calc: {
+    freqMhz: 600, // centro banda UHF DTT (470-694 MHz)
+    maxTowerDistanceKm: 50, // tutti gli impianti entro questo raggio, di qualunque regione
+    maxVisibilityTowers: 30, // impianti più vicini di cui si calcola la visuale per ordinare l'elenco
+    rxAntennaHeightM: 8,
+    defaultTxAntennaHeightM: 40,
+    kFactor: 4 / 3, // raggio terrestre effettivo
+    fresnelFactor: 0.6, // frazione della 1a zona di Fresnel da tenere libera
+    losMinSamples: 12,
+    losMaxSamples: 64,
+    losSampleSpacingKm: 2,
+    losCacheSize: 512,
+    italyBounds: { minLat: 35.4, maxLat: 47.2, minLon: 6.5, maxLon: 18.7 },
+    elevationTimeoutMs: 10000
+  }
+};

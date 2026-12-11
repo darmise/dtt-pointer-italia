@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Test DTT Pointer</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; margin: 1.5rem auto; max-width: 52rem; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; }
+    #summary { font-weight: 600; margin: 1rem 0; }
+    li { margin: .15rem 0; }
+    .ok::marker { content: "✓ "; color: #1a7f37; }
+    .ko::marker { content: "✗ "; color: #c62828; }
+    .ko { color: #c62828; }
+    pre { white-space: pre-wrap; margin: .2rem 0 .6rem; }
+  </style>
+</head>
+<body>
+  <h1>Test della logica di calcolo</h1>
+  <p>Si eseguono nel browser, senza server né installazioni: apri questa pagina da <code>python3 -m http.server</code> o dal sito pubblicato.</p>
+  <p id="summary">In esecuzione…</p>
+  <ul id="results"></ul>
+  <script type="module" src="run.js"></script>
+</body>
+</html>

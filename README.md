@@ -1,0 +1,70 @@
+# DTT Pointer Italia
+
+Web app (PWA) per puntare l'antenna del digitale terrestre. Usa GPS e bussola del telefono, elenca gli
+impianti entro 50 km in linea d'aria (di qualunque regione) e li ordina per **visuale libera** e poi per
+**vicinanza**. Per ogni impianto mostra canali, mux, frequenze, potenza e polarizzazione.
+
+Il sito è **statico**: nessun server, nessun backend. Gira su GitHub Pages. Tutto il calcolo
+(distanze, azimut, stima del segnale, verifica degli ostacoli) avviene nel browser.
+
+## Struttura
+
+```
+index.html            pagina unica
+manifest.json, sw.js  app installabile e funzionamento offline
+css/, icons/, js/     interfaccia e logica (moduli JavaScript, nessuna compilazione)
+data/ripetitori-italia.json   dataset degli impianti (vedi sotto)
+tests/index.html      test della logica, da aprire nel browser
+.nojekyll             dice a GitHub Pages di pubblicare i file così come sono
+```
+
+## Pubblicare su GitHub Pages
+
+1. Crea un repository su GitHub e carica **il contenuto di questa cartella** nella radice (`index.html` deve stare in cima).
+2. Sostituisci `data/ripetitori-italia.json` con il dataset nazionale.
+3. Su GitHub: *Settings → Pages → Build and deploy → Deploy from a branch*, scegli `main` e la cartella `/ (root)`.
+4. Dopo un minuto il sito è su `https://<utente>.github.io/<repository>/`. Pages usa sempre HTTPS, quindi GPS e bussola funzionano.
+
+Tutti i percorsi sono relativi, quindi il sito funziona anche in una sottocartella come `/<repository>/`.
+Dopo ogni aggiornamento incrementa `VERSION` in `sw.js`, altrimenti i telefoni possono tenere in cache la versione vecchia.
+
+## Provarlo in locale
+
+Serve solo Python (per un server di file statici), non Node:
+
+```
+python3 -m http.server 8000
+```
+
+Poi apri `http://localhost:8000`. Da computer il GPS è approssimato: per simulare la posizione usa
+`/?lat=40.667&lon=16.604&heading=100`. Con `&terrain=simulated` si usa un terreno finto (demo offline).
+I test: apri `http://localhost:8000/tests/`.
+
+Il telefono può aprire il sito solo da HTTPS (o `localhost`), quindi per provare i sensori il modo più semplice è pubblicarlo su Pages.
+
+## Come funziona
+
+- **Impianti:** `data/ripetitori-italia.json` viene scaricato una volta e tenuto in cache. Il formato è
+  `{ meta, towers: [{ id, name, lat, lon, alt, antennaHeight?, channels: [...] }] }`. Ogni impianto riunisce tutti i suoi canali.
+- **Raggio:** tutti gli impianti entro 50 km, senza limiti di regione. Se non ce ne sono lo dice, senza mostrare impianti più lontani.
+- **Visuale libera:** si scaricano le quote del terreno lungo la linea fra te e l'impianto da
+  [Open-Meteo](https://open-meteo.com/en/docs/elevation-api) (con [Open-Elevation](https://open-elevation.com/) come ripiego) e si controlla
+  se un rilievo, tenuto conto di curvatura terrestre e zona di Fresnel, interrompe il percorso. Si valutano i 30 impianti più vicini
+  con una sola richiesta. Se il servizio non risponde l'elenco resta ordinato per distanza e l'app lo dice.
+- **Limiti:** le quote hanno una risoluzione di circa 90 m e non includono edifici e alberi; l'altezza dell'antenna sul traliccio
+  non è nei dati AGCOM e si assume 40 m; la qualità del segnale è una stima, non una misura. Verifica sempre sul posto.
+
+## Il dataset non si genera qui
+
+Gli strumenti che producono `ripetitori-italia.json` (importazione degli export AGCOM `.xls` o CSV) non fanno parte di questo progetto
+e si trovano nell'archivio `dtt-pointer-strumenti` (Python). Questo repository contiene solo il risultato.
+I dati provengono dal Catasto nazionale delle frequenze AGCOM: controlla le condizioni d'uso prima di ripubblicarli.
+
+## Servizi esterni
+
+| Servizio | Per cosa | Quando manca |
+|---|---|---|
+| Leaflet (unpkg) e tile CARTO/OpenStreetMap | mappa | compare uno schema in scala |
+| Open-Meteo / Open-Elevation | quote del terreno | ordine per vicinanza, visuale "non verificabile" |
+
+La Content-Security-Policy in `index.html` limita le connessioni a questi soli domini: se ne aggiungi uno, aggiornala.

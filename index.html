@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef2f3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a1216" media="(prefers-color-scheme: dark)" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://*.basemaps.cartocdn.com; connect-src 'self' https://api.open-meteo.com https://api.open-elevation.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="Punta l'antenna del digitale terrestre: GPS, bussola e verifica della visuale libera." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <title>DTT Pointer Italia: puntamento antenna digitale terrestre</title>
+</head>
+<body>
+  <noscript>Questa app richiede JavaScript.</noscript>
+
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="14" />
+          <circle cx="16" cy="16" r="8" />
+          <path d="M16 2v6M16 24v6M2 16h6M24 16h6" />
+          <circle class="brand-dot" cx="16" cy="9" r="2.6" />
+        </svg>
+        <h1>DTT Pointer</h1>
+      </div>
+      <div class="gps-badge" role="status" aria-live="polite">
+        <span id="gps-dot" class="gps-dot is-waiting"></span>
+        <span id="gps-status">GPS in attesa…</span>
+      </div>
+    </header>
+
+    <div id="data-banner" class="notices hidden"></div>
+
+    <div class="layout">
+      <div class="col-instrument">
+        <div id="compass-container"></div>
+
+        <section class="pick" aria-label="Impianto selezionato">
+          <div id="advice-text" class="pick-body"></div>
+        </section>
+
+        <div id="sensors-container"></div>
+      </div>
+
+      <div class="col-details">
+        <section id="channels-section" class="block channels hidden" aria-label="Canali dell'impianto selezionato">
+          <div class="block-head">
+            <h2>Canali di questo impianto</h2>
+            <span id="channels-count" class="muted"></span>
+          </div>
+          <ul id="channels-list" class="ch-groups"></ul>
+        </section>
+
+        <section class="block towers" aria-label="Impianti vicini">
+          <div class="block-head">
+            <h2 id="towers-title">Impianti vicini</h2>
+            <span id="tower-count" class="muted">0 impianti</span>
+          </div>
+          <div id="sort-control" class="sort hidden" role="group" aria-label="Ordinamento degli impianti">
+            <button type="button" data-sort="visibility" aria-pressed="true" class="is-on">Visibilità e vicinanza</button>
+            <button type="button" data-sort="distance" aria-pressed="false">Solo vicinanza</button>
+          </div>
+          <p id="ranking-note" class="ranking-note hidden" role="status"></p>
+          <div id="towers-list" class="tower-list"></div>
+        </section>
+
+        <section class="block map-block" aria-label="Mappa">
+          <div id="map" class="map"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>Indicazioni orientative: verifica sempre sul posto. Dati impianti: <span id="data-source">in caricamento</span>. Mappa: OpenStreetMap, CARTO.</p>
+      <p>GPS e bussola richiedono HTTPS (o localhost) e il tuo permesso.</p>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
