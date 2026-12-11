@@ -51,6 +51,7 @@ export class PointerService {
   meta() {
     return {
       dataset: this.dataset.meta,
+      towerCount: this.dataset.towers.length,
       elevation: { provider: this.elevation.name, simulated: this.elevation.simulated }
     };
   }

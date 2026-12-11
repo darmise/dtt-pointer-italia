@@ -582,3 +582,10 @@ ul { list-style: none; }
 .gate-actions { display: grid; gap: 0.5rem; margin-top: 0.875rem; }
 .gate-actions .btn { margin-top: 0; }
 .gate-manual { min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 0.875rem; font: 600 0.9375rem var(--font); cursor: pointer; }
+
+/* Mappa: tile di OpenStreetMap, in scuro con filtro (OSM non ha uno stile scuro) */
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.92); }
+}
+.sm-other { fill: var(--muted); opacity: 0.75; stroke: var(--surface); stroke-width: 1; }
+.gate-live { margin: 0.5rem 0 0; font: 650 1rem var(--font); font-variant-numeric: tabular-nums; }

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#eef2f3" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a1216" media="(prefers-color-scheme: dark)" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://*.basemaps.cartocdn.com; connect-src 'self' https://api.open-meteo.com https://api.open-elevation.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com https://api.open-elevation.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light dark" />
   <meta name="description" content="Punta l'antenna del digitale terrestre: GPS, bussola e verifica della visuale libera." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -81,7 +82,7 @@
     </div>
 
     <footer class="footer">
-      <p>Indicazioni orientative: verifica sempre sul posto. Dati impianti: <span id="data-source">in caricamento</span>. Mappa: OpenStreetMap, CARTO.</p>
+      <p>Indicazioni orientative: verifica sempre sul posto. Dati impianti: <span id="data-source">in caricamento</span>. Mappa: © OpenStreetMap contributors.</p>
       <p>GPS e bussola richiedono HTTPS (o localhost) e il tuo permesso.</p>
     </footer>
   </div>

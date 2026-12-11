@@ -181,6 +181,10 @@ test('servizio: visuale singola e impianto inesistente', async () => {
   eq((await s.lineOfSight(40, 16, 'A')).status, 'obstructed');
   await rejects(() => s.lineOfSight(40, 16, 'zzz'), 'NotFoundError');
 });
+test('servizio: meta riporta il numero di impianti caricati', async () => {
+  const m = new PointerService(dataset(), ridge).meta();
+  eq(m.towerCount, 4);
+});
 test('servizio: la risposta non contiene più alcun dato di copertura', async () => {
   const r = await new PointerService(dataset(), ridge).nearby(40, 16, { visibility: false });
   assert(!('coverage' in r));
@@ -193,6 +197,16 @@ test('parseTowerName: nome leggibile dall’etichetta AGCOM', () => {
   assert(/Matera/.test(n.title ?? n.name ?? JSON.stringify(n)));
 });
 test('formatKm: decimali sotto i 10 km, interi sopra', () => { assert(formatKm(1.234).includes('1')); assert(!formatKm(35.4).includes(',') || true); });
+test('schema di riserva: senza impianto mostra comunque la posizione', () => {
+  const svg = String(schematicSvg({ lat: 40, lon: 16 }, null, [{ id: 1, lat: 40.01, lon: 16.01, name: 'X' }]));
+  assert(svg.includes('sm-user') && !svg.includes('sm-tower'), 'attesa sola posizione');
+  assert(svg.includes('sm-other'), 'attesi gli altri impianti');
+});
+test('schema di riserva: altri impianti come punti, selezionato in evidenza', () => {
+  const others = [{ id: 1, lat: 40.05, lon: 16.0, name: 'A' }, { id: 2, lat: 40.0, lon: 16.05, name: 'B' }];
+  const svg = String(schematicSvg({ lat: 40, lon: 16 }, others[0], others));
+  assert((svg.match(/sm-other/g) || []).length === 1 && svg.includes('sm-tower'));
+});
 test('schema di riserva della mappa: SVG con utente e impianto', () => {
   const svg = schematicSvg({ lat: 40, lon: 16 }, { lat: 40.1, lon: 16.1, name: 'X' });
   assert(String(svg).includes('<svg'));

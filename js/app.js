@@ -238,9 +238,10 @@ function bindRendering() {
 
     if (tower !== prev.tower) renderChannels(tower);
 
-    if (tower && s.userPos && (tower !== prev.tower || s.userPos !== prev.userPos)) {
-      const fit = !prev.tower || prev.tower.id !== tower.id;
-      mapUI.update(s.userPos, tower, { fit });
+    // La mappa mostra sempre la tua posizione e tutti gli impianti compatibili, anche prima di sceglierne uno.
+    if (s.userPos && (tower !== prev.tower || s.userPos !== prev.userPos || s.towers !== prev.towers)) {
+      const fit = !prev.userPos || Boolean(tower && prev.tower?.id !== tower.id);
+      mapUI.update(s.userPos, tower, { fit, towers: s.towers, onSelect: selectTower });
     }
 
     if (tower?.azimuth !== prev.tower?.azimuth || s.heading !== prev.heading) {
@@ -434,19 +435,28 @@ function openSensorsOnce() {
 
 /** Quale scheda mostrare per ottenere la posizione (null = nessuna: c'è già una posizione o è stata scelta a mano). */
 function locationGateMode(s) {
-  if (s.positionSource !== 'gps' || s.lastFix || s.userPos) return null;
+  if (s.positionSource !== 'gps' || s.userPos) return null;
+  // C'è già un fix ma troppo impreciso: si spiega l'attesa e si lascia usare la posizione subito.
+  if (s.lastFix) return s.coarseFix ? 'fixing' : null;
   if (!window.isSecureContext) return 'insecure';
   if (s.gpsErrorKind === 'unsupported') return 'unsupported';
   if (s.gpsErrorKind === 'denied' || s.permission === 'denied') return 'denied';
   if (s.gpsErrorKind === 'unavailable') return 'unavailable';
   if (s.gpsRequested) return 'requesting';
-  if (s.permission === 'granted') return null; // permesso già dato: si attende solo il segnale
+  if (s.permission === 'granted') return 'searching'; // permesso già dato: si attende il primo segnale
   return 'ask';
 }
 
 function refreshSensors() {
   const s = store.get();
-  renderLocationGate(locationGateMode(s), { onAllow: requestLocation, onManual: openSensors });
+  const mode = locationGateMode(s);
+  const info = mode === 'fixing'
+    ? {
+        accuracy: s.coarseFix.accuracy,
+        secondsLeft: Math.max(0, Math.ceil((CONFIG.gps.fallbackAfterMs - (Date.now() - gpsStartedAt)) / 1000))
+      }
+    : null;
+  renderLocationGate(mode, { onAllow: mode === 'fixing' ? useCoarseFix : requestLocation, onManual: openSensors, info });
   const hint = sensorsHint(s);
   updateSensors({
     secure: window.isSecureContext,
@@ -488,7 +498,8 @@ async function loadMeta() {
   try {
     const meta = await fetchMeta();
     const source = meta.dataset?.source;
-    $('data-source').textContent = !source || source === 'demo' ? 'dimostrativi, non verificati' : source;
+    const label = !source || source === 'demo' ? 'dimostrativi, non verificati' : source;
+    $('data-source').textContent = Number.isFinite(meta.towerCount) ? `${label} (${meta.towerCount} impianti)` : label;
     if (meta.dataset?.source === 'demo') {
       notices.data.push(
         'Dataset dimostrativo (pochi impianti, valori non verificati): sostituisci data/ripetitori-italia.json con il dataset reale.'
@@ -541,7 +552,12 @@ export async function startApp() {
   renderAdvice($('advice-text'), { tower: null, los: store.get().los });
   renderTowerList([], null, selectTower, { onSortChange: setSortMode });
   refreshSensors();
-  setInterval(refreshSensors, 1000);
+  setInterval(() => {
+    // Scaduta l'attesa di un fix preciso, si usa il migliore trovato anche se il GPS non manda altri aggiornamenti.
+    const s = store.get();
+    if (s.positionSource === 'gps' && !s.userPos && s.coarseFix && Date.now() - gpsStartedAt > CONFIG.gps.fallbackAfterMs) useCoarseFix();
+    refreshSensors();
+  }, 1000);
   geolocationPermission().then((permission) => store.set({ permission }));
   watchGeolocationPermission((permission) => {
     store.set({ permission });

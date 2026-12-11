@@ -68,7 +68,9 @@ I dati provengono dal Catasto nazionale delle frequenze AGCOM: controlla le cond
 
 | Servizio | Per cosa | Quando manca |
 |---|---|---|
-| Leaflet (unpkg) e tile CARTO/OpenStreetMap | mappa | compare uno schema in scala |
+| Leaflet (unpkg) e tile di [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) (nessuna chiave) | mappa | compare uno schema in scala con te e gli impianti |
 | Open-Meteo / Open-Elevation | quote del terreno | ordine per vicinanza, visuale "non verificabile" |
+
+**Mappa e chiavi API:** l'app non usa nessuna chiave. Le tile sono quelle standard di OpenStreetMap, gratuite per un uso normale ma con regole: attribuzione sempre visibile (c'è), nessun precaricamento di aree né uso offline (non lo facciamo: le tile non vengono messe in cache dall'app). Se il sito avesse molto traffico, OpenStreetMap può bloccare l'accesso: in quel caso conviene un fornitore di tile dedicato (cambia solo l'indirizzo in `js/ui/map.js` e la CSP in `index.html`). CARTO, usato in precedenza, ora richiede una chiave.
 
 La Content-Security-Policy in `index.html` limita le connessioni a questi soli domini: se ne aggiungi uno, aggiornala.
