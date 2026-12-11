@@ -135,7 +135,8 @@ export function parseDataset(payload) {
 
   const meta = Array.isArray(payload) ? { source: 'unknown' } : { ...(payload.meta ?? {}) };
   meta.count = towers.length;
-  return { towers, meta };
+  // Righe presenti nel file ma scartate perché non valide (coordinate mancanti o fuori dall'Italia).
+  return { towers, meta, received: rawList.length, dropped: rawList.length - towers.length };
 }
 
 /**

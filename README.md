@@ -46,6 +46,15 @@ Il telefono può aprire il sito solo da HTTPS (o `localhost`), quindi per provar
 
 All'apertura l'app chiede subito il GPS, senza aspettare il download dei dati. Se il browser non mostra la richiesta (accade su alcuni telefoni senza un tocco dell'utente), compare la scheda **Consenti la posizione** con un pulsante; se il permesso è negato, la scheda spiega come riattivarlo.
 
+## Aggiornare il dataset
+
+1. Sostituisci `data/ripetitori-italia.json` (stesso nome e stessa cartella) e fai il commit. Dal sito web di GitHub si possono caricare file fino a 25 MB: per file più grandi usa `git push` da terminale (il limite di GitHub è 100 MB).
+2. Aspetta che la pubblicazione finisca (scheda *Actions* del repository, di solito 1-2 minuti).
+3. Ricarica la pagina. Nel piè di pagina deve comparire il numero di impianti e la data del file: se sono quelli vecchi, il file sul sito non è cambiato. Controlla aprendo direttamente `https://<utente>.github.io/<repository>/data/ripetitori-italia.json`.
+4. Se il piè di pagina indica righe scartate, nel file ci sono impianti con coordinate mancanti o fuori dall'Italia.
+
+L'app riverifica il file a ogni apertura (non lo riscarica se è invariato), quindi un ricarico basta.
+
 ## Come funziona
 
 - **Impianti:** `data/ripetitori-italia.json` viene scaricato una volta e tenuto in cache. Il formato è

@@ -4,7 +4,7 @@
 //  - Leaflet (unpkg): cache prima. Le tile di OpenStreetMap NON si mettono in cache qui: ci pensa la cache HTTP del
 //    browser, nel rispetto delle condizioni d'uso (vietati precaricamento e uso offline).
 // Per invalidare tutte le cache dopo modifiche importanti, incrementare VERSION.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const STATIC_CACHE = `dtt-static-${VERSION}`;
 const DATA_CACHE = `dtt-data-${VERSION}`;
 const KNOWN_CACHES = [STATIC_CACHE, DATA_CACHE];
@@ -37,7 +37,8 @@ async function trimCache(cacheName, max) {
 async function networkFirst(request, cacheName, maxEntries) {
   const cache = await caches.open(cacheName);
   try {
-    const fresh = await fetch(request);
+    // 'no-cache': riverifica col server a ogni richiesta; senza, la cache HTTP di GitHub Pages (10 min) darebbe file vecchi.
+    const fresh = await fetch(request, { cache: 'no-cache' });
     if (cacheable(fresh)) {
       await cache.put(request, fresh.clone());
       if (maxEntries) trimCache(cacheName, maxEntries);

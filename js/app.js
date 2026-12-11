@@ -499,7 +499,12 @@ async function loadMeta() {
     const meta = await fetchMeta();
     const source = meta.dataset?.source;
     const label = !source || source === 'demo' ? 'dimostrativi, non verificati' : source;
-    $('data-source').textContent = Number.isFinite(meta.towerCount) ? `${label} (${meta.towerCount} impianti)` : label;
+    const parts = [];
+    if (Number.isFinite(meta.towerCount)) parts.push(`${meta.towerCount.toLocaleString('it-IT')} impianti`);
+    const generated = meta.dataset?.generatedAt ? new Date(meta.dataset.generatedAt) : null;
+    if (generated && !Number.isNaN(generated.getTime())) parts.push(`file del ${generated.toLocaleDateString('it-IT')}`);
+    if (meta.droppedCount > 0) parts.push(`${meta.droppedCount.toLocaleString('it-IT')} righe scartate perché non valide`);
+    $('data-source').textContent = parts.length ? `${label} (${parts.join(', ')})` : label;
     if (meta.dataset?.source === 'demo') {
       notices.data.push(
         'Dataset dimostrativo (pochi impianti, valori non verificati): sostituisci data/ripetitori-italia.json con il dataset reale.'

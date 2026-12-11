@@ -25,7 +25,8 @@ let servicePromise = null;
 async function loadService() {
   let response;
   try {
-    response = await fetch(DATASET_URL);
+    // 'no-cache': il browser riverifica sempre il file (GitHub Pages lo tiene in cache 10 minuti), ma non lo riscarica se è invariato.
+    response = await fetch(DATASET_URL, { cache: 'no-cache' });
   } catch {
     throw new ApiError(0, 'Dati degli impianti non raggiungibili (connessione assente?)');
   }
