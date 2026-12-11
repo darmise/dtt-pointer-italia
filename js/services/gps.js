@@ -42,6 +42,17 @@ export function watchHighAccuracyGPS({ onFix, onError }) {
   return () => navigator.geolocation.clearWatch(id);
 }
 
+/** Segue i cambi di permesso (es. l'utente lo concede dalle impostazioni): `onChange(state)`. */
+export async function watchGeolocationPermission(onChange) {
+  try {
+    if (!navigator.permissions?.query) return;
+    const status = await navigator.permissions.query({ name: 'geolocation' });
+    status.addEventListener('change', () => onChange(status.state));
+  } catch {
+    /* Permissions API non disponibile: si resta sulle risposte del GPS */
+  }
+}
+
 /** 'granted' | 'prompt' | 'denied' | 'unknown' (Permissions API non disponibile, es. Safari più vecchi). */
 export async function geolocationPermission() {
   try {

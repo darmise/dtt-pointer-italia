@@ -3,7 +3,7 @@
 //  - data/ripetitori-italia.json: rete prima, ultima copia in cache come ripiego offline
 //  - Leaflet (unpkg) e tile CARTO: cache prima, con limite sulle tile
 // Per invalidare tutte le cache dopo modifiche importanti, incrementare VERSION.
-const VERSION = 'v7';
+const VERSION = 'v9';
 const STATIC_CACHE = `dtt-static-${VERSION}`;
 const DATA_CACHE = `dtt-data-${VERSION}`;
 const TILE_CACHE = `dtt-tiles-${VERSION}`;

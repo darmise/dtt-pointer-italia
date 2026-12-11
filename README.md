@@ -5,7 +5,7 @@ impianti entro 50 km in linea d'aria (di qualunque regione) e li ordina per **vi
 **vicinanza**. Per ogni impianto mostra canali, mux, frequenze, potenza e polarizzazione.
 
 Il sito è **statico**: nessun server, nessun backend. Gira su GitHub Pages. Tutto il calcolo
-(distanze, azimut, stima del segnale, verifica degli ostacoli) avviene nel browser.
+(distanze, azimut, stima del segnale, verifica degli ostacoli) avviene nel browser. La posizione non viene salvata; per la verifica della visuale le coordinate dei punti lungo il percorso vengono richieste a Open-Meteo.
 
 ## Struttura
 
@@ -41,6 +41,10 @@ Poi apri `http://localhost:8000`. Da computer il GPS è approssimato: per simula
 I test: apri `http://localhost:8000/tests/`.
 
 Il telefono può aprire il sito solo da HTTPS (o `localhost`), quindi per provare i sensori il modo più semplice è pubblicarlo su Pages.
+
+## Permesso della posizione
+
+All'apertura l'app chiede subito il GPS, senza aspettare il download dei dati. Se il browser non mostra la richiesta (accade su alcuni telefoni senza un tocco dell'utente), compare la scheda **Consenti la posizione** con un pulsante; se il permesso è negato, la scheda spiega come riattivarlo.
 
 ## Come funziona
 

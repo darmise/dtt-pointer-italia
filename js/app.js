@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { fetchLineOfSight, fetchMeta, fetchNearby } from './api.js';
 import { smoothAngle } from './core/heading.js';
 import { shouldAcceptFix } from './core/gpsFilter.js';
-import { geolocationPermission, watchHighAccuracyGPS } from './services/gps.js';
+import { geolocationPermission, watchGeolocationPermission, watchHighAccuracyGPS } from './services/gps.js';
 import { startCompass } from './services/compass.js';
 import { createStore } from './state/store.js';
 import { $ } from './ui/dom.js';
@@ -10,6 +10,7 @@ import { MapUI } from './ui/map.js';
 import { renderAdvice } from './ui/advice.js';
 import { renderCompass, setCompassButtonVisible, setCompassNote, updateCompass } from './ui/compass.js';
 import { updateGpsBadge } from './ui/gpsBadge.js';
+import { renderLocationGate } from './ui/locationGate.js';
 import { renderTowerList } from './ui/towerList.js';
 import { renderChannels } from './ui/channels.js';
 import { openSensors, parseCoordinates, renderSensors, updateSensors } from './ui/sensors.js';
@@ -33,7 +34,9 @@ const store = createStore({
   lastFix: null,
   coarseFix: null,
   pickMode: false,
-  permission: 'unknown'
+  permission: 'unknown',
+  gpsErrorKind: null, // 'denied' | 'unavailable' | 'unsupported' | 'timeout'
+  gpsRequested: false // l'utente ha toccato "Consenti la posizione" e si attende la risposta
 });
 
 let mapUI = null;
@@ -207,7 +210,7 @@ function bindRendering() {
 
     if (s.gps !== prev.gps) updateGpsBadge(s.gps);
 
-    const sensorsKey = [s.positionSource, s.headingSource, s.coarseFix?.accuracy, s.pickMode, s.permission, s.gps.state].map(String).join('|');
+    const sensorsKey = [s.positionSource, s.headingSource, s.coarseFix?.accuracy, s.pickMode, s.permission, s.gps.state, s.gpsErrorKind, s.gpsRequested, Boolean(s.lastFix)].map(String).join('|');
     if (sensorsKey !== prev.sensorsKey || s.heading !== prev.heading) refreshSensors();
 
     const hasPosition = Boolean(s.userPos);
@@ -279,7 +282,7 @@ function handleFix(coords) {
   const precise = coords.accuracy <= requiredAccuracyM;
   const waitedLong = Date.now() - gpsStartedAt > fallbackAfterMs;
 
-  store.set({ lastFix: coords, coarseFix: precise ? null : coords });
+  store.set({ lastFix: coords, coarseFix: precise ? null : coords, gpsErrorKind: null, gpsRequested: false, permission: 'granted' });
 
   // Con la posizione inserita a mano il GPS resta in ascolto ma non la sovrascrive.
   if (positionSource !== 'gps') return;
@@ -309,8 +312,9 @@ function handleFix(coords) {
 function handleGpsError({ kind, message, fatal }) {
   console.warn('GPS:', kind);
   geolocationPermission().then((permission) => store.set({ permission }));
+  store.set({ gpsErrorKind: kind, gpsRequested: false });
   if (store.get().positionSource !== 'gps') return; // posizione a mano: l'errore del GPS non la riguarda
-  store.set({ gps: { state: fatal ? 'error' : 'waiting', accuracy: null, message } });
+  store.set({ gps: { state: fatal || kind === 'unavailable' ? 'error' : 'waiting', accuracy: null, message } });
 }
 
 async function enableCompass() {
@@ -428,8 +432,21 @@ function openSensorsOnce() {
   openSensors();
 }
 
+/** Quale scheda mostrare per ottenere la posizione (null = nessuna: c'è già una posizione o è stata scelta a mano). */
+function locationGateMode(s) {
+  if (s.positionSource !== 'gps' || s.lastFix || s.userPos) return null;
+  if (!window.isSecureContext) return 'insecure';
+  if (s.gpsErrorKind === 'unsupported') return 'unsupported';
+  if (s.gpsErrorKind === 'denied' || s.permission === 'denied') return 'denied';
+  if (s.gpsErrorKind === 'unavailable') return 'unavailable';
+  if (s.gpsRequested) return 'requesting';
+  if (s.permission === 'granted') return null; // permesso già dato: si attende solo il segnale
+  return 'ask';
+}
+
 function refreshSensors() {
   const s = store.get();
+  renderLocationGate(locationGateMode(s), { onAllow: requestLocation, onManual: openSensors });
   const hint = sensorsHint(s);
   updateSensors({
     secure: window.isSecureContext,
@@ -489,6 +506,26 @@ async function loadMeta() {
   renderNotices();
 }
 
+let stopGps = null;
+
+/** (Ri)avvia il GPS. Chiamata da un tocco dell'utente, fa comparire la richiesta anche sui browser che la vogliono da un gesto. */
+function startLocation() {
+  stopGps?.();
+  gpsStartedAt = Date.now();
+  stopGps = watchHighAccuracyGPS({ onFix: handleFix, onError: handleGpsError });
+}
+
+function requestLocation() {
+  store.set({ gpsRequested: true, gpsErrorKind: null });
+  if (store.get().positionSource !== 'gps') backToGps();
+  startLocation();
+  // Se il browser non risponde (richiesta ignorata o nascosta), si torna alla scheda iniziale.
+  setTimeout(() => {
+    const s = store.get();
+    if (s.gpsRequested && !s.lastFix) store.set({ gpsRequested: false });
+  }, 15000);
+}
+
 export async function startApp() {
   mapUI = new MapUI('map');
   renderCompass($('compass-container'), { onEnable: enableCompass });
@@ -506,8 +543,14 @@ export async function startApp() {
   refreshSensors();
   setInterval(refreshSensors, 1000);
   geolocationPermission().then((permission) => store.set({ permission }));
+  watchGeolocationPermission((permission) => {
+    store.set({ permission });
+    if (permission === 'granted') startLocation(); // concesso dalle impostazioni: riparte da solo
+  });
 
-  await loadMeta();
+  // La richiesta del GPS parte subito, senza aspettare il download dei dati degli impianti.
+  startLocation();
+  const metaLoaded = loadMeta();
 
   const simulated = simulatedFromUrl();
   if (simulated.heading !== null) setSimulatedHeading(simulated.heading);
@@ -515,6 +558,5 @@ export async function startApp() {
     setManualPosition(simulated.position.lat, simulated.position.lon, 'url');
   }
 
-  gpsStartedAt = Date.now();
-  watchHighAccuracyGPS({ onFix: handleFix, onError: handleGpsError });
+  await metaLoaded;
 }
