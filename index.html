@@ -32,12 +32,16 @@
         </svg>
         <h1>DTT Pointer</h1>
       </div>
-      <button type="button" id="mode-chip" class="mode-chip" hidden></button>
-      <div class="gps-badge" role="status" aria-live="polite">
+      <button type="button" id="position-toggle" class="gps-badge" aria-expanded="false" aria-controls="position-panel">
         <span id="gps-dot" class="gps-dot is-waiting"></span>
-        <span id="gps-status">GPS in attesa…</span>
-      </div>
+        <span id="gps-status" role="status" aria-live="polite">GPS in attesa…</span>
+        <svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4.5 6 8.5 10 4.5" /></svg>
+      </button>
     </header>
+
+    <div id="position-container"></div>
+
+    <div id="mode-switch" class="mode-switch" role="group" aria-label="Modalità" hidden></div>
 
     <section id="mode-gate" class="gate mode-gate" aria-live="polite" hidden></section>
 
@@ -61,18 +65,16 @@
           <div id="advice-text" class="pick-body"></div>
         </section>
 
-        <div id="sensors-container"></div>
+        <details id="channels-section" class="block channels hidden">
+          <summary class="block-head">
+            <h2>Canali di questo impianto</h2>
+            <span id="channels-count" class="muted"></span>
+          </summary>
+          <ul id="channels-list" class="ch-groups"></ul>
+        </details>
       </div>
 
       <div class="col-details">
-        <section id="channels-section" class="block channels hidden" aria-label="Canali dell'impianto selezionato">
-          <div class="block-head">
-            <h2>Canali di questo impianto</h2>
-            <span id="channels-count" class="muted"></span>
-          </div>
-          <ul id="channels-list" class="ch-groups"></ul>
-        </section>
-
         <section class="block towers" aria-label="Impianti vicini">
           <div class="block-head">
             <h2 id="towers-title">Impianti vicini</h2>
@@ -82,14 +84,16 @@
             <button type="button" data-sort="signal" aria-pressed="true" class="is-on">Segnale e visuale</button>
             <button type="button" data-sort="distance" aria-pressed="false">Solo distanza</button>
           </div>
-          <label class="radius-row" for="radius-select">
-            <span>Distanza massima dall'impianto</span>
-            <select id="radius-select" class="city-select radius-select"></select>
-          </label>
-          <label class="radius-row" for="bars-select">
-            <span>Segnale minimo</span>
-            <select id="bars-select" class="city-select radius-select"></select>
-          </label>
+          <div class="filters">
+            <label class="filter" for="radius-select">
+              <span>Distanza massima</span>
+              <select id="radius-select" class="city-select radius-select"></select>
+            </label>
+            <label class="filter" for="bars-select">
+              <span>Segnale minimo</span>
+              <select id="bars-select" class="city-select radius-select"></select>
+            </label>
+          </div>
           <p id="ranking-note" class="ranking-note hidden" role="status"></p>
           <div id="towers-list" class="tower-list"></div>
         </section>
@@ -102,7 +106,6 @@
 
     <footer class="footer">
       <p>Indicazioni orientative: verifica sempre sul posto. Dati impianti: <span id="data-source">in caricamento</span>. Mappa: © OpenStreetMap contributors.</p>
-      <p>GPS e bussola richiedono HTTPS (o localhost) e il tuo permesso.</p>
     </footer>
   </div>
 

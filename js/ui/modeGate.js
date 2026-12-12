@@ -39,18 +39,22 @@ export function hideModeGate() {
   $('mode-gate').hidden = true;
 }
 
-/** Pulsante in alto con la modalità attuale. */
-export function renderModeChip(mode, onChange) {
-  const chip = $('mode-chip');
-  chip.hidden = !mode;
-  chip.replaceChildren();
-  if (mode) {
-    const label = document.createElement('span');
-    label.textContent = MODE_LABEL[mode];
-    const action = document.createElement('span');
-    action.className = 'mode-chip-action';
-    action.textContent = 'Cambia';
-    chip.append(label, action);
+const SWITCH_LABEL = { dtt: 'Digitale terrestre', sat: 'Satellite' };
+
+/** Selettore sempre visibile in alto: due segmenti, un tocco per cambiare modalità. */
+export function renderModeSwitch(mode, onPick) {
+  const root = $('mode-switch');
+  root.hidden = !mode;
+  root.replaceChildren();
+  if (!mode) return;
+  for (const id of ['dtt', 'sat']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.mode = id;
+    button.textContent = SWITCH_LABEL[id];
+    button.setAttribute('aria-pressed', String(id === mode));
+    button.classList.toggle('is-on', id === mode);
+    button.addEventListener('click', () => onPick(id));
+    root.append(button);
   }
-  chip.onclick = onChange;
 }

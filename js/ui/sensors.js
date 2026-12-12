@@ -1,21 +1,12 @@
-// Pannello "Sensori e prove": stato di GPS e bussola, e strumenti per provare l'app anche da computer
-// (posizione a mano, scelta sulla mappa, direzione simulata).
+// Pannello "Posizione": alternativa al GPS (coordinate scritte a mano o punto scelto sulla mappa).
+// Si apre e si chiude dal pulsante GPS in alto, così non occupa spazio quando non serve.
 
-import { $, escapeHtml } from './dom.js';
+import { $ } from './dom.js';
 
-const PERMISSION_TEXT = {
-  granted: 'concesso',
-  prompt: 'da chiedere',
-  denied: 'negato: abilitalo dalle impostazioni del sito',
-  unknown: 'non rilevabile'
-};
-
-const POSITION_SOURCE = { gps: 'GPS del dispositivo', manual: 'inserita a mano', url: 'dall’indirizzo (?lat&lon)' };
-const COMPASS_SOURCE = {
-  none: 'non attiva',
-  ios: 'sensore (iOS)',
-  assoluto: 'sensore assoluto',
-  manual: 'simulata a mano'
+const SOURCE_TEXT = {
+  gps: 'Posizione dal GPS del dispositivo',
+  manual: 'Posizione inserita a mano',
+  url: 'Posizione simulata dall’indirizzo'
 };
 
 /** Legge "40.667, 16.604" oppure "40,667 16,604". Restituisce { lat, lon } o { error }. */
@@ -28,99 +19,93 @@ export function parseCoordinates(text) {
   return { lat, lon };
 }
 
-function ageText(timestamp) {
-  if (!timestamp) return '--';
-  const s = Math.max(0, Math.round((Date.now() - timestamp) / 1000));
-  return s < 2 ? 'adesso' : s < 90 ? `${s} s fa` : `${Math.round(s / 60)} min fa`;
+function setExpanded(open) {
+  const toggle = $('position-toggle');
+  toggle?.setAttribute('aria-expanded', String(open));
+  toggle?.classList.toggle('is-open', open);
 }
 
-export function renderSensors(container, handlers) {
+export function isPositionOpen() {
+  return $('position-panel') ? !$('position-panel').hidden : false;
+}
+
+export function openPositionPanel({ focus = false } = {}) {
+  const panel = $('position-panel');
+  if (!panel) return;
+  panel.hidden = false;
+  setExpanded(true);
+  if (focus) $('manual-coords').focus({ preventScroll: false });
+}
+
+export function closePositionPanel() {
+  const panel = $('position-panel');
+  if (!panel) return;
+  panel.hidden = true;
+  setExpanded(false);
+}
+
+export function renderPositionPanel(container, handlers) {
   container.innerHTML = `
-    <details id="sensors" class="sensors">
-      <summary><span class="sensors-title">Sensori e prove</span><span id="sensors-brief" class="sensors-brief"></span></summary>
-
-      <div class="sensors-body">
-        <dl class="diag">
-          <div><dt>Connessione sicura</dt><dd id="sd-secure">--</dd></div>
-          <div><dt>Permesso posizione</dt><dd id="sd-permission">--</dd></div>
-          <div><dt>Posizione</dt><dd id="sd-position">--</dd></div>
-          <div><dt>Precisione GPS</dt><dd id="sd-accuracy">--</dd></div>
-          <div><dt>Ultimo aggiornamento</dt><dd id="sd-age">--</dd></div>
-          <div><dt>Bussola</dt><dd id="sd-compass">--</dd></div>
-          <div><dt>Letture bussola</dt><dd id="sd-events">--</dd></div>
-        </dl>
-
-        <p id="sensors-hint" class="sensors-hint hidden"></p>
-
-        <h3>Posizione a mano</h3>
-        <p class="hint">Dal computer il GPS è approssimato (Wi-Fi o rete): scrivi le coordinate o scegli un punto sulla mappa.</p>
-        <form id="coords-form" class="coords-form" novalidate>
-          <label class="sr-only" for="manual-coords">Coordinate</label>
-          <input id="manual-coords" type="text" inputmode="decimal" autocomplete="off" placeholder="40.667, 16.604" />
-          <button type="submit" class="btn-small">Usa le coordinate</button>
-        </form>
-        <p id="manual-error" class="field-error hidden" role="alert"></p>
-        <div class="row-buttons">
-          <button type="button" id="btn-pick-map" class="btn-small btn-ghost" aria-pressed="false">Scegli sulla mappa</button>
-          <button type="button" id="btn-use-coarse" class="btn-small btn-ghost hidden">Usa la posizione attuale</button>
-          <button type="button" id="btn-use-gps" class="btn-small btn-ghost">Torna al GPS</button>
-        </div>
-
-        <div id="heading-sim" class="heading-sim">
-          <h3>Direzione simulata</h3>
-          <p class="hint">Senza sensore di orientamento (computer) muovi il cursore: è come ruotare il telefono.</p>
-          <div class="slider-row">
-            <input id="heading-slider" type="range" min="0" max="359" step="1" value="0" aria-label="Direzione simulata in gradi" />
-            <output id="heading-value" for="heading-slider">0°</output>
-          </div>
-        </div>
+    <section id="position-panel" class="position-panel" aria-labelledby="position-title" hidden>
+      <div class="pp-head">
+        <h2 id="position-title">Posizione</h2>
+        <button type="button" id="position-close" class="pp-close" aria-label="Chiudi il pannello della posizione">
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" /></svg>
+        </button>
       </div>
-    </details>
+
+      <p id="position-source" class="pp-source"></p>
+      <p id="position-coords" class="pp-coords hidden"></p>
+      <p id="position-hint" class="pp-hint hidden"></p>
+
+      <h3>Posizione a mano</h3>
+      <p class="pp-help">Se il GPS non c’è o è impreciso, scrivi le coordinate oppure scegli un punto sulla mappa.</p>
+      <form id="coords-form" class="coords-form" novalidate>
+        <label class="sr-only" for="manual-coords">Coordinate</label>
+        <input id="manual-coords" type="text" inputmode="decimal" autocomplete="off" placeholder="40.667, 16.604" />
+        <button type="submit" class="btn-small">Usa</button>
+      </form>
+      <p id="manual-error" class="field-error hidden" role="alert"></p>
+      <div class="row-buttons">
+        <button type="button" id="btn-pick-map" class="btn-small btn-ghost" aria-pressed="false">Scegli sulla mappa</button>
+        <button type="button" id="btn-use-coarse" class="btn-small btn-ghost hidden">Usa la posizione attuale</button>
+        <button type="button" id="btn-use-gps" class="btn-small btn-ghost hidden">Torna al GPS</button>
+      </div>
+    </section>
   `;
 
+  $('position-toggle').addEventListener('click', () => (isPositionOpen() ? closePositionPanel() : openPositionPanel({ focus: false })));
+  $('position-close').addEventListener('click', () => {
+    closePositionPanel();
+    $('position-toggle').focus({ preventScroll: true });
+  });
   $('coords-form').addEventListener('submit', (event) => {
     event.preventDefault();
     const error = handlers.onApplyCoords($('manual-coords').value);
     const box = $('manual-error');
     box.textContent = error ?? '';
     box.classList.toggle('hidden', !error);
+    if (!error) closePositionPanel(); // posizione applicata: si torna subito alla bussola
   });
   $('btn-pick-map').addEventListener('click', () => handlers.onPickMap());
   $('btn-use-gps').addEventListener('click', () => handlers.onUseGps());
-  $('btn-use-coarse').addEventListener('click', () => handlers.onUseCoarse());
-  $('heading-slider').addEventListener('input', (event) => {
-    const deg = Number(event.target.value);
-    $('heading-value').textContent = `${deg}°`;
-    handlers.onHeadingSlider(deg);
+  $('btn-use-coarse').addEventListener('click', () => {
+    handlers.onUseCoarse();
+    closePositionPanel();
   });
 }
 
-export function openSensors() {
-  const el = $('sensors');
-  if (el) el.open = true;
-}
+/** Aggiorna testi e visibilità. Chiamata spesso: tocca il DOM solo con textContent e classi. */
+export function updatePositionPanel(s) {
+  const source = SOURCE_TEXT[s.positionSource] ?? SOURCE_TEXT.gps;
+  const accuracy = s.positionSource === 'gps' && Number.isFinite(s.accuracy) ? ` (±${s.accuracy} m)` : '';
+  $('position-source').textContent = s.positionSource === 'gps' && !s.userPos ? 'Aspetto il segnale GPS…' : `${source}${accuracy}`;
 
-/** Aggiorna testi e visibilità. Chiamata spesso: tocca il DOM solo con textContent/classi. */
-export function updateSensors(s) {
-  $('sd-secure').textContent = s.secure ? 'sì' : 'no: il browser blocca GPS e sensori';
-  $('sd-permission').textContent = PERMISSION_TEXT[s.permission] ?? PERMISSION_TEXT.unknown;
-  $('sd-position').textContent = POSITION_SOURCE[s.positionSource] ?? '--';
-  $('sd-accuracy').textContent = Number.isFinite(s.accuracy) ? `±${s.accuracy} m` : '--';
-  $('sd-age').textContent = ageText(s.lastFixAt);
+  const coords = $('position-coords');
+  coords.textContent = s.userPos ? `${s.userPos.lat.toFixed(5)}, ${s.userPos.lon.toFixed(5)}` : '';
+  coords.classList.toggle('hidden', !s.userPos);
 
-  let compass = COMPASS_SOURCE[s.headingSource] ?? '--';
-  if (s.compassAccuracy != null) {
-    compass += s.compassAccuracy < 0 ? ', da calibrare (muovi il telefono a 8)' : `, ±${Math.round(s.compassAccuracy)}°`;
-  }
-  $('sd-compass').textContent = compass;
-  $('sd-events').textContent = String(s.compassEvents ?? 0);
-
-  // Riga riassuntiva sempre visibile accanto al titolo.
-  const gps = s.positionSource === 'gps' ? (Number.isFinite(s.accuracy) ? `GPS ±${s.accuracy} m` : 'GPS in attesa') : 'posizione manuale';
-  const compassBrief = s.headingSource === 'none' ? 'bussola spenta' : s.headingSource === 'manual' ? 'direzione simulata' : 'bussola attiva';
-  $('sensors-brief').textContent = `${gps}, ${compassBrief}`;
-
-  const hint = $('sensors-hint');
+  const hint = $('position-hint');
   hint.textContent = s.hint ?? '';
   hint.classList.toggle('hidden', !s.hint);
 
@@ -135,13 +120,4 @@ export function updateSensors(s) {
   pick.title = s.mapAvailable ? '' : 'Serve la mappa: non è raggiungibile';
 
   $('btn-use-gps').classList.toggle('hidden', s.positionSource === 'gps');
-
-  $('heading-sim').classList.toggle('hidden', s.headingSource === 'ios' || s.headingSource === 'assoluto');
-  if (s.headingSource === 'manual' && Number.isFinite(s.heading) && document.activeElement !== $('heading-slider')) {
-    $('heading-slider').value = String(Math.round(s.heading) % 360);
-    $('heading-value').textContent = `${Math.round(s.heading) % 360}°`;
-  }
 }
-
-/** Per i test e la diagnosi: escapeHtml resta esportato qui per chi mostra testi dinamici. */
-export { escapeHtml };

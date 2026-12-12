@@ -13,13 +13,13 @@ import { MapUI } from './ui/map.js';
 import { renderAdvice } from './ui/advice.js';
 import { renderCompass, setCompassButtonVisible, setCompassMode, setCompassNote, updateCompass } from './ui/compass.js';
 import { renderSatelliteAdvice } from './ui/satelliteAdvice.js';
-import { MODE_LABEL, hideModeGate, renderModeChip, showModeGate } from './ui/modeGate.js';
+import { hideModeGate, renderModeSwitch, showModeGate } from './ui/modeGate.js';
 import { updateGpsBadge } from './ui/gpsBadge.js';
 import { renderLocationGate } from './ui/locationGate.js';
 import { fillBarsOptions, fillRadiusOptions, hideCityPicker, renderCityBar, setCityBusy, setCityResults, setCityStatus, setPickerMinBars, setPickerRadius, showCityPicker } from './ui/cityPicker.js';
 import { renderTowerList } from './ui/towerList.js';
 import { renderChannels } from './ui/channels.js';
-import { openSensors, parseCoordinates, renderSensors, updateSensors } from './ui/sensors.js';
+import { closePositionPanel, openPositionPanel, parseCoordinates, renderPositionPanel, updatePositionPanel } from './ui/sensors.js';
 
 // Distanza massima scelta dall'utente (si ricorda): gli impianti oltre questa distanza non compaiono.
 const RADIUS_KEY = 'dtt.maxKm';
@@ -401,7 +401,7 @@ function setMode(mode, { simulatedPosition = null } = {}) {
   if (previous === mode) return;
 
   document.body.dataset.mode = mode;
-  renderModeChip(mode, () => showModeGate({ onPick: setMode, current: store.get().mode }));
+  renderModeSwitch(mode, (m) => setMode(m));
   setCompassMode(mode);
   nearbyAbort?.abort();
   losAbort?.abort();
@@ -541,8 +541,6 @@ function bindRendering() {
 /* ---------- Sensori ---------- */
 
 let gpsStartedAt = Date.now();
-let compassEvents = 0;
-let compassAccuracy = null;
 let stopCompass = null;
 let compassUnavailable = false;
 let sensorsAutoOpened = false;
@@ -598,16 +596,13 @@ async function enableCompass() {
         const { heading: previous, headingSource } = store.get();
         // Il primo valore reale non va mescolato con una direzione simulata.
         const base = headingSource === 'manual' ? null : previous;
-        compassEvents += 1;
-        compassAccuracy = meta.accuracy;
         store.set({ heading: smoothAngle(base, heading, CONFIG.compass.smoothing), headingSource: meta.source });
       },
       onUnavailable: () => {
         compassUnavailable = true;
-        setCompassNote('Nessun sensore di orientamento su questo dispositivo o browser. Puoi simulare la direzione dal pannello Sensori.');
+        setCompassNote('Nessun sensore di orientamento su questo dispositivo o browser: la bussola funziona da smartphone.');
         setCompassButtonVisible(true);
         refreshSensors();
-        openSensorsOnce();
       }
     });
     setCompassButtonVisible(false);
@@ -645,6 +640,11 @@ function togglePickOnMap() {
   const on = !store.get().pickMode;
   const ok = mapUI?.setPickMode(on ? ({ lat, lon }) => setManualPosition(lat, lon) : null) ?? false;
   store.set({ pickMode: on && ok });
+  if (on && ok) {
+    // Il pannello si chiude e la mappa viene in vista: si tocca il punto e basta.
+    closePositionPanel();
+    $('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
 }
 
 function backToGps() {
@@ -679,7 +679,7 @@ function setSimulatedHeading(deg) {
   store.set({ heading: deg, headingSource: 'manual' });
 }
 
-/* ---------- Pannello sensori: stato, suggerimenti, apertura automatica ---------- */
+/* ---------- Pannello della posizione: suggerimenti e apertura automatica ---------- */
 
 function sensorsHint(s) {
   if (!window.isSecureContext) {
@@ -693,14 +693,13 @@ function sensorsHint(s) {
   if (s.coarseFix && s.positionSource === 'gps') {
     return `Posizione approssimativa (±${s.coarseFix.accuracy} m): su un computer è normale. Usa la posizione attuale o inseriscila a mano.`;
   }
-  if (compassUnavailable && s.headingSource === 'none') return 'Nessun sensore di orientamento: simula la direzione con il cursore.';
   return null;
 }
 
-function openSensorsOnce() {
+function openPositionOnce() {
   if (sensorsAutoOpened) return;
   sensorsAutoOpened = true;
-  openSensors();
+  openPositionPanel();
 }
 
 /** Quale scheda mostrare per ottenere la posizione (null = nessuna: c'è già una posizione o è stata scelta a mano). */
@@ -726,26 +725,20 @@ function refreshSensors() {
         secondsLeft: Math.max(0, Math.ceil((CONFIG.gps.fallbackAfterMs - (Date.now() - gpsStartedAt)) / 1000))
       }
     : null;
-  renderLocationGate(mode, { onAllow: mode === 'fixing' ? useCoarseFix : requestLocation, onManual: openSensors, info });
+  renderLocationGate(mode, { onAllow: mode === 'fixing' ? useCoarseFix : requestLocation, onManual: () => openPositionPanel({ focus: true }), info });
   const hint = sensorsHint(s);
-  updateSensors({
-    secure: window.isSecureContext,
-    permission: s.permission,
+  updatePositionPanel({
     positionSource: s.positionSource,
+    userPos: s.userPos,
     accuracy: s.lastFix?.accuracy ?? null,
-    lastFixAt: s.lastFix?.timestamp ?? null,
     coarseFix: s.positionSource === 'gps' ? s.coarseFix : null,
-    headingSource: compassUnavailable && s.headingSource === 'none' ? 'none' : s.headingSource,
-    compassEvents,
-    compassAccuracy,
-    heading: s.heading,
     pickMode: s.pickMode,
     mapAvailable: Boolean(mapUI?.available),
     hint
   });
   // Si apre da solo (una volta) quando serve aiuto: sicurezza, permesso negato, fix approssimato da un po'.
   const coarseForLong = s.coarseFix && s.positionSource === 'gps' && Date.now() - gpsStartedAt > 8000;
-  if (hint && (!window.isSecureContext || s.gps.state === 'error' || coarseForLong)) openSensorsOnce();
+  if (hint && (!window.isSecureContext || s.gps.state === 'error' || coarseForLong)) openPositionOnce();
 }
 
 /* ---------- Avvio ---------- */
@@ -1004,12 +997,11 @@ function requestLocation() {
 export async function startApp() {
   mapUI = new MapUI('map');
   renderCompass($('compass-container'), { onEnable: enableCompass });
-  renderSensors($('sensors-container'), {
+  renderPositionPanel($('position-container'), {
     onApplyCoords: applyCoordinates,
     onPickMap: togglePickOnMap,
     onUseGps: backToGps,
-    onUseCoarse: useCoarseFix,
-    onHeadingSlider: setSimulatedHeading
+    onUseCoarse: useCoarseFix
   });
   bindRendering();
   updateGpsBadge(store.get().gps);

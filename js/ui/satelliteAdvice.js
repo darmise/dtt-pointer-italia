@@ -67,7 +67,7 @@ export function renderSatelliteAdvice(element, { sat, hasPosition = false, onRet
     </div>
     <dl class="sat-grid">
       <div><dt>Azimut</dt><dd>${fmt(p.azimuthDeg, 1)}°</dd><span class="sat-sub">${escapeHtml(cardinalDirection(p.azimuthDeg))}</span></div>
-      <div><dt>Elevazione</dt><dd>${fmt(p.elevationDeg, 1)}°</dd><span class="sat-sub">sull’orizzonte</span></div>
+      <div><dt>Elevazione</dt><dd>${fmt(p.elevationDeg, 1)}°</dd><span class="sat-sub">verso l’alto</span></div>
       <div><dt>Inclinazione LNB</dt><dd>${escapeHtml(skew.value)}</dd><span class="sat-sub">skew</span></div>
     </dl>
     <p class="pick-how">${escapeHtml(skew.hint)} Regola l’elevazione sulla scala della staffa della parabola${low ? '. Il satellite è basso: serve un orizzonte molto libero' : ''}.</p>

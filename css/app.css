@@ -116,15 +116,20 @@ ul { list-style: none; }
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  padding: 0.375rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.875rem;
   background: var(--surface);
+  color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font: 600 0.8125rem var(--font);
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
-.gps-badge span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gps-badge:hover, .gps-badge.is-open { border-color: var(--accent); }
+.gps-badge #gps-status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.gps-badge .chev { width: 0.75rem; height: 0.75rem; flex: none; fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+.gps-badge.is-open .chev { transform: rotate(180deg); }
 
 .gps-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none; background: var(--ink-3); }
 .gps-dot.is-good { background: var(--good); }
@@ -517,30 +522,6 @@ ul { list-style: none; }
 .flag-dim { color: var(--muted); }
 .flag-rec { padding: 0 0.45rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
 
-/* ---------- Pannello sensori ---------- */
-
-.sensors { margin-top: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.sensors summary {
-  display: grid; gap: 0.125rem;
-  padding: 0.75rem 1.125rem;
-  min-height: 3rem;
-  cursor: pointer;
-}
-.sensors-title { font-weight: 700; }
-.sensors-brief { font-size: 0.8125rem; color: var(--muted); }
-.sensors { min-width: 0; overflow: hidden; }
-.sensors-body { padding: 0 1.125rem 1.125rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-.diag dd { min-width: 0; overflow-wrap: anywhere; }
-.sensors h3 { font-size: 0.9375rem; font-weight: 700; margin-top: 0.5rem; }
-.sensors .hint { font-size: 0.8125rem; color: var(--muted); margin-top: -0.5rem; }
-
-.diag { display: grid; border-top: 1px solid var(--line); }
-.diag > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
-.diag dt { color: var(--muted); }
-.diag dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.sensors-hint { padding: 0.625rem 0.75rem; border-radius: 0.75rem; background: var(--warn-soft); color: var(--ink); font-size: 0.875rem; }
-
 .coords-form { display: flex; gap: 0.5rem; }
 .coords-form input {
   flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem;
@@ -560,9 +541,6 @@ ul { list-style: none; }
 .row-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .field-error { font-size: 0.8125rem; color: var(--bad); }
 
-.slider-row { display: flex; align-items: center; gap: 0.75rem; }
-.slider-row input[type="range"] { flex: 1; min-height: 2.75rem; accent-color: var(--accent); }
-.slider-row output { min-width: 3.25rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .map.is-picking { cursor: crosshair; outline: 3px solid var(--accent); outline-offset: -3px; }
 
@@ -626,16 +604,9 @@ ul { list-style: none; }
 .list-hidden-note { margin: 0.5rem 0 0; padding: 0.625rem 0.75rem; border-radius: 0.875rem; background: var(--surface); border: 1px dashed var(--line-strong); font-size: 0.875rem; color: var(--muted); display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .list-hidden-note button { margin-left: auto; min-height: 2.25rem; padding: 0.25rem 0.875rem; border-radius: 0.75rem; font: 600 0.875rem var(--font); cursor: pointer; }
 
-.radius-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0.625rem 0 0; font-size: 0.875rem; color: var(--muted); }
-.radius-select { flex: none; min-width: 6.5rem; }
 .radius-picker { margin-top: 0.875rem; }
 
 /* Modalità: digitale terrestre o satellite */
-.header { flex-wrap: wrap; row-gap: 0.625rem; }
-.mode-chip { order: 3; flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.875rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600; text-align: left; cursor: pointer; }
-.mode-chip[hidden] { display: none; }
-.mode-chip-action { color: var(--accent); font-weight: 500; flex: none; }
-.mode-chip:hover { border-color: var(--accent); }
 .mode-options { display: grid; gap: 0.75rem; margin-top: 0.875rem; grid-template-columns: 1fr; }
 @media (min-width: 560px) { .mode-options { grid-template-columns: 1fr 1fr; } }
 .mode-option { display: flex; flex-direction: column; gap: 0.25rem; text-align: left; padding: 0.875rem 1rem; border: 1.5px solid var(--line); border-radius: 0.75rem; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
@@ -648,6 +619,57 @@ ul { list-style: none; }
 .sat-grid dt { font-size: 0.75rem; color: var(--muted); }
 .sat-grid dd { margin: 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 359px) { .sat-grid { gap: 0.375rem; } .sat-grid > div { padding: 0.5rem 0.5rem; } .sat-grid dd { font-size: 0.9375rem; } .sat-grid dt { font-size: 0.6875rem; } }
-.sat-sub { font-size: 0.75rem; color: var(--muted); overflow-wrap: anywhere; }
+.sat-sub { font-size: 0.75rem; color: var(--muted); }
 /* In modalità satellite non ci sono impianti, canali né zona */
 body[data-mode="sat"] .towers, body[data-mode="sat"] #channels-section, body[data-mode="sat"] #city-bar { display: none !important; }
+
+/* ---------- Pannello della posizione (si apre dal pulsante GPS in alto) ---------- */
+
+.position-panel { margin: 0 0 0.875rem; padding: 1rem 1.125rem 1.125rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 20px -12px rgba(14, 26, 33, 0.35); }
+.position-panel[hidden] { display: none; }
+.pp-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.pp-head h2 { font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em; }
+.pp-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.5rem -0.625rem -0.5rem 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.pp-close:hover { background: var(--surface-2); }
+.pp-close svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.pp-source { margin-top: 0.125rem; font-size: 0.9375rem; color: var(--ink-2); }
+.pp-coords { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pp-hint { margin-top: 0.625rem; padding: 0.625rem 0.75rem; border-radius: 0.75rem; background: var(--warn-soft); color: var(--ink); font-size: 0.875rem; }
+.position-panel h3 { margin: 1rem 0 0.125rem; font-size: 0.9375rem; font-weight: 700; }
+.pp-help { margin-bottom: 0.625rem; font-size: 0.8125rem; color: var(--muted); }
+.position-panel .field-error { margin-top: 0.375rem; }
+.position-panel .row-buttons { margin-top: 0.625rem; }
+.position-panel .row-buttons .btn-small { flex: 1 1 auto; }
+
+/* ---------- Selettore di modalità ---------- */
+
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; margin-bottom: 0.75rem; background: var(--surface-2); border-radius: 0.875rem; }
+.mode-switch[hidden] { display: none; }
+.mode-switch button { min-height: 2.75rem; padding: 0.25rem 0.5rem; border: 0; border-radius: 0.625rem; background: transparent; color: var(--ink-2); font: 650 0.9375rem var(--font); cursor: pointer; }
+.mode-switch button.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
+
+/* ---------- Filtri dell'elenco, affiancati ---------- */
+
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; margin: 0.625rem 0 0; }
+.filter { display: grid; gap: 0.25rem; font-size: 0.75rem; color: var(--muted); }
+.filter select { width: 100%; min-width: 0; min-height: 2.75rem; font-size: 1rem; }
+.ranking-note { font-size: 0.8125rem; }
+
+/* ---------- Canali: sezione comprimibile sotto l'impianto scelto ---------- */
+
+details.channels { margin-top: 0.875rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+details.channels > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0.5rem 1.125rem; cursor: pointer; list-style: none; }
+details.channels > summary::-webkit-details-marker { display: none; }
+details.channels > summary::after { content: ""; flex: none; width: 0.5rem; height: 0.5rem; margin-left: 0.5rem; border-right: 1.6px solid var(--ink-3); border-bottom: 1.6px solid var(--ink-3); transform: rotate(45deg) translateY(-2px); transition: transform 0.15s; }
+details.channels[open] > summary::after { transform: rotate(225deg); }
+details.channels > summary h2 { font-size: 1rem; }
+details.channels > summary .muted { margin-left: auto; }
+details.channels > .ch-groups { padding: 0 1.125rem 0.75rem; }
+@media (min-width: 56rem) { .col-details > details.channels { margin-top: 0; } }
+
+/* ---------- Tocchi comodi su smartphone ---------- */
+
+.sort button { min-height: 2.75rem; }
+.city-change, .list-hidden-note button { min-height: 2.75rem; }
+.footer { padding-bottom: env(safe-area-inset-bottom); }
+@media (max-width: 359px) { .mode-switch button { font-size: 0.8125rem; } }

@@ -46,7 +46,7 @@ Il telefono può aprire il sito solo da HTTPS (o `localhost`), quindi per provar
 ## Modalità satellite (Hot Bird 13°E, Tivùsat)
 
 La prima schermata chiede se usare il **digitale terrestre** o il **satellite**. La scelta si ricorda (`localStorage`, chiave
-`dtt.mode`) e si cambia dal pulsante in alto ("Cambia"). Con `?mode=sat` o `?mode=dtt` nell'indirizzo la schermata iniziale si salta.
+`dtt.mode`) e si cambia in qualsiasi momento dal selettore in alto ("Digitale terrestre | Satellite"). Con `?mode=sat` o `?mode=dtt` nell'indirizzo la schermata iniziale si salta.
 
 In modalità satellite non servono città, file regionali né elenco impianti: l'app usa solo la posizione e calcola
 - **azimut** e **elevazione** verso Hot Bird 13°E (la bussola punta all'azimut, la mappa mostra la linea di puntamento);
@@ -54,6 +54,13 @@ In modalità satellite non servono città, file regionali né elenco impianti: l
 - **orizzonte**: il terreno nella direzione del satellite, ogni 100 m fino a 4 km, con le quote di Open-Meteo. Se un rilievo sta più in alto del satellite lo segnala, con 3° di margine per il "al limite".
 
 Limiti: le quote hanno celle di circa 90 m, quindi vedono colline e montagne ma non gli alberi e i palazzi a pochi metri, che a 30-50° di elevazione sono i veri ostacoli. Il controllo non li sostituisce: guarda sempre a vista. Il calcolo usa una Terra sferica, con errori di qualche decimo di grado.
+
+## Posizione a mano
+
+Il pulsante GPS in alto a destra (ad esempio "GPS ±10 m") apre e chiude il pannello **Posizione**. Serve quando il GPS non c'è o è impreciso (tipico da computer):
+si scrivono le coordinate (`40.667, 16.604`, anche con la virgola decimale) oppure si sceglie un punto sulla mappa. Il pannello mostra da dove arriva la posizione
+attuale e le sue coordinate, e "Torna al GPS" riporta al rilevamento automatico. Si apre da solo (una volta) se il permesso è negato, la pagina non è in HTTPS
+o il GPS resta impreciso. Per provare la bussola da computer si può simulare la direzione con `?heading=120` nell'indirizzo.
 
 ## Permesso della posizione
 
@@ -119,6 +126,6 @@ I dati provengono dal Catasto nazionale delle frequenze AGCOM: controlla le cond
 | Open-Meteo / Open-Elevation | quote del terreno | ordine per vicinanza, visuale "non verificabile" |
 | Open-Meteo (geocodifica) | trovare la regione dal comune | si sceglie la regione dall'elenco |
 
-**Mappa e chiavi API:** l'app non usa nessuna chiave. Le tile sono quelle standard di OpenStreetMap, gratuite per un uso normale ma con regole: attribuzione sempre visibile (c'è), nessun precaricamento di aree né uso offline (non lo facciamo: le tile non vengono messe in cache dall'app). Se il sito avesse molto traffico, OpenStreetMap può bloccare l'accesso: in quel caso conviene un fornitore di tile dedicato (cambia solo l'indirizzo in `js/ui/map.js` e la CSP in `index.html`). CARTO, usato in precedenza, ora richiede una chiave.
+**Mappa e chiavi API:** l'app non usa nessuna chiave. Le tile sono quelle standard di OpenStreetMap, gratuite per un uso normale ma con regole: attribuzione sempre visibile (c'è), nessun precaricamento di aree né uso offline (non lo facciamo: le tile non vengono messe in cache dall'app). Se il sito avesse molto traffico, OpenStreetMap può bloccare l'accesso: in quel caso conviene un fornitore di tile dedicato (cambia solo l'indirizzo in `js/ui/map.js` e la CSP in `index.html`).
 
 La Content-Security-Policy in `index.html` limita le connessioni a questi soli domini: se ne aggiungi uno, aggiornala.
