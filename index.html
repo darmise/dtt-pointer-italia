@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: blob: https://unpkg.com https://tile.openstreetmap.org; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.open-elevation.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="Punta l'antenna del digitale terrestre: GPS, bussola e verifica della visuale libera." />
+  <meta name="description" content="Punta l'antenna del digitale terrestre o la parabola satellitare (Tivùsat, Hot Bird 13°E): GPS, bussola e verifica della visuale." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.json" />
@@ -16,7 +16,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="css/app.css" />
-  <title>DTT Pointer Italia: puntamento antenna digitale terrestre</title>
+  <title>DTT Pointer Italia: puntamento antenna e parabola</title>
 </head>
 <body>
   <noscript>Questa app richiede JavaScript.</noscript>
@@ -32,11 +32,14 @@
         </svg>
         <h1>DTT Pointer</h1>
       </div>
+      <button type="button" id="mode-chip" class="mode-chip" hidden></button>
       <div class="gps-badge" role="status" aria-live="polite">
         <span id="gps-dot" class="gps-dot is-waiting"></span>
         <span id="gps-status">GPS in attesa…</span>
       </div>
     </header>
+
+    <section id="mode-gate" class="gate mode-gate" aria-live="polite" hidden></section>
 
     <div id="city-bar" class="city-bar" hidden>
       <span class="city-bar-label">Zona</span>

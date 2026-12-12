@@ -1,6 +1,7 @@
 # DTT Pointer Italia
 
-Web app (PWA) per puntare l'antenna del digitale terrestre. Chiede il comune di riferimento, usa GPS e bussola
+Web app (PWA) per puntare l'antenna del digitale terrestre **o la parabola satellitare Tivùsat** (Hot Bird 13°E).
+All'avvio si sceglie la modalità; per il digitale terrestre chiede il comune di riferimento, usa GPS e bussola
 del telefono, elenca gli impianti entro la distanza massima scelta (50 km all'inizio, anche di regioni diverse) e li
 ordina per **segnale** (le tacche), poi per **visuale libera** e infine per **distanza**. Per ogni impianto mostra canali, mux, frequenze, potenza e polarizzazione.
 
@@ -41,6 +42,18 @@ Poi apri `http://localhost:8000`. Da computer il GPS è approssimato: per simula
 I test: apri `http://localhost:8000/tests/`.
 
 Il telefono può aprire il sito solo da HTTPS (o `localhost`), quindi per provare i sensori il modo più semplice è pubblicarlo su Pages.
+
+## Modalità satellite (Hot Bird 13°E, Tivùsat)
+
+La prima schermata chiede se usare il **digitale terrestre** o il **satellite**. La scelta si ricorda (`localStorage`, chiave
+`dtt.mode`) e si cambia dal pulsante in alto ("Cambia"). Con `?mode=sat` o `?mode=dtt` nell'indirizzo la schermata iniziale si salta.
+
+In modalità satellite non servono città, file regionali né elenco impianti: l'app usa solo la posizione e calcola
+- **azimut** e **elevazione** verso Hot Bird 13°E (la bussola punta all'azimut, la mappa mostra la linea di puntamento);
+- **inclinazione dell'LNB** (skew). Il segno è positivo in senso orario guardando la parabola da dietro, verso il satellite. Il valore segue la formula geometrica e va usato come punto di partenza: sul posto si rifinisce guardando il segnale;
+- **orizzonte**: il terreno nella direzione del satellite, ogni 100 m fino a 4 km, con le quote di Open-Meteo. Se un rilievo sta più in alto del satellite lo segnala, con 3° di margine per il "al limite".
+
+Limiti: le quote hanno celle di circa 90 m, quindi vedono colline e montagne ma non gli alberi e i palazzi a pochi metri, che a 30-50° di elevazione sono i veri ostacoli. Il controllo non li sostituisce: guarda sempre a vista. Il calcolo usa una Terra sferica, con errori di qualche decimo di grado.
 
 ## Permesso della posizione
 

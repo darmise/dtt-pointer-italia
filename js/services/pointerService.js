@@ -4,6 +4,7 @@ import { CONFIG } from '../config.js';
 import { analyzeLineOfSight, buildSamplePoints } from '../core/los.js';
 import { rankTowers, rankedToApi } from '../core/towers.js';
 import { signalBars } from '../core/radio.js';
+import { DEFAULT_SATELLITE, analyzeHorizon, horizonSamples, satellitePointing } from '../core/satellite.js';
 import { ElevationError, mapPool } from './elevation.js';
 
 const C = CONFIG.calc;
@@ -116,6 +117,28 @@ export class PointerService {
     });
 
     return { radiusKm: maxKm, minBars, belowMinBars, ranking, towers };
+  }
+
+  /**
+   * Puntamento verso un satellite geostazionario: azimut, elevazione e inclinazione LNB si calcolano sempre (nessuna rete);
+   * l'orizzonte nella direzione del satellite si controlla con le quote del terreno. Se le quote non si leggono,
+   * `horizon` è 'unknown' con il motivo: il puntamento resta valido.
+   */
+  async satellite(lat, lon, satellite = DEFAULT_SATELLITE, { signal } = {}) {
+    const pointing = satellitePointing(lat, lon, satellite.longitudeDeg);
+    if (pointing.elevationDeg < 3) {
+      return { satellite, pointing, horizon: { status: 'unknown', error: 'il satellite è troppo basso sull’orizzonte da qui' } };
+    }
+    const samples = horizonSamples(lat, lon, pointing.azimuthDeg);
+    try {
+      const elevations = await this.elevation.fetch(samples, { signal });
+      const profile = samples.map((s, i) => ({ distanceKm: s.distanceKm, elevationM: elevations[i] }));
+      const horizon = analyzeHorizon(profile, { satElevationDeg: pointing.elevationDeg });
+      return { satellite, pointing, horizon: { ...horizon, simulated: this.elevation.simulated, provider: this.elevation.name } };
+    } catch (err) {
+      if (err?.name === 'AbortError' || !(err instanceof ElevationError)) throw err;
+      return { satellite, pointing, horizon: { status: 'unknown', error: err.message } };
+    }
   }
 
   findTower(id) {

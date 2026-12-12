@@ -64,10 +64,10 @@ export function schematicSvg(userPos, tower, others = []) {
     const { title } = parseTowerName(tower.name);
     const labelRight = tx < w - 110;
     const short = escapeHtml(title.length > 24 ? `${title.slice(0, 23)}…` : title);
-    label = `Schema: l'impianto ${title} è a ${formatKm(distance)} km`;
+    label = tower.satellite ? `Schema: direzione del satellite ${title}` : `Schema: l'impianto ${title} è a ${formatKm(distance)} km`;
     towerSvg = `
       <line class="sm-line" x1="${f(ux)}" y1="${f(uy)}" x2="${f(tx)}" y2="${f(ty)}"/>
-      <text class="sm-dist" x="${f(midX + 8)}" y="${f(midY - 4)}">${formatKm(distance)} km</text>
+      ${tower.satellite ? '' : `<text class="sm-dist" x="${f(midX + 8)}" y="${f(midY - 4)}">${formatKm(distance)} km</text>`}
       <circle class="sm-tower-halo" cx="${f(tx)}" cy="${f(ty)}" r="11"/>
       <circle class="sm-tower" cx="${f(tx)}" cy="${f(ty)}" r="5.5"/>
       <text class="sm-label" x="${f(labelRight ? tx + 10 : tx - 10)}" y="${f(ty + 4)}"

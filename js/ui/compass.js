@@ -53,6 +53,19 @@ const NOTCH_SVG = `
 
 const CHEVRON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>`;
 
+/** Testi che cambiano fra antenna (impianto) e parabola (satellite). */
+const LABELS = {
+  dtt: { target: "Verso l'impianto", pick: 'Scegli un impianto', aligned: 'Antenna allineata con l’impianto.' },
+  sat: { target: 'Verso il satellite', pick: 'In attesa della posizione', aligned: 'Parabola allineata con il satellite.' }
+};
+let labels = LABELS.dtt;
+
+export function setCompassMode(mode) {
+  labels = LABELS[mode] ?? LABELS.dtt;
+  const el = document.getElementById('target-label');
+  if (el) el.textContent = labels.target;
+}
+
 export function renderCompass(container, { onEnable }) {
   container.innerHTML = `
     <section id="compass-card" class="compass" data-state="idle" data-turn="none" aria-label="Bussola di puntamento">
@@ -75,7 +88,7 @@ export function renderCompass(container, { onEnable }) {
 
       <dl class="readouts">
         <div class="readout">
-          <dt>Verso l'impianto</dt>
+          <dt id="target-label">Verso l'impianto</dt>
           <dd id="target-azimuth">--°</dd>
         </div>
         <div class="readout">
@@ -148,7 +161,7 @@ export function updateCompass({ azimuth, heading, tolerance = 4 }) {
 
   if (!hasAz) {
     deltaEl.textContent = '--°';
-    instrEl.textContent = hasHd ? 'Scegli un impianto' : 'In attesa del GPS';
+    instrEl.textContent = hasHd ? labels.pick : 'In attesa del GPS';
     setState('idle', 'none');
     return;
   }
@@ -165,7 +178,7 @@ export function updateCompass({ azimuth, heading, tolerance = 4 }) {
   if (Math.abs(diff) <= tolerance) {
     deltaEl.textContent = '✓';
     instrEl.textContent = 'Allineato';
-    setState('aligned', 'ok', 'Antenna allineata con l’impianto.');
+    setState('aligned', 'ok', labels.aligned);
     return;
   }
 

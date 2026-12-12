@@ -41,6 +41,11 @@ export function ensureRegions(ids, { signal } = {}) {
 export const isRegionLoaded = (id) => regionStore.isLoaded(id);
 export const hasRegionFailed = (id) => regionStore.hasFailed(id);
 
+/** Puntamento verso il satellite (Hot Bird 13°E per Tivùsat) dalla posizione data. */
+export function fetchSatellite(lat, lon, { signal } = {}) {
+  return service.satellite(lat, lon, undefined, { signal });
+}
+
 export async function fetchMeta() {
   return service.meta();
 }

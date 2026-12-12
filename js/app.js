@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
-import { ensureRegions, fetchLineOfSight, fetchMeta, fetchNearby, hasRegionFailed, isRegionLoaded } from './api.js';
+import { ensureRegions, fetchLineOfSight, fetchMeta, fetchNearby, fetchSatellite, hasRegionFailed, isRegionLoaded } from './api.js';
+import { DEFAULT_SATELLITE, satellitePointing } from './core/satellite.js';
 import { REGIONS_BY_ID, nearestRegion, regionCenter, regionsNear, regionsToLoad } from './core/regions.js';
 import { searchCities } from './services/geocoding.js';
 import { smoothAngle } from './core/heading.js';
@@ -10,7 +11,9 @@ import { createStore } from './state/store.js';
 import { $ } from './ui/dom.js';
 import { MapUI } from './ui/map.js';
 import { renderAdvice } from './ui/advice.js';
-import { renderCompass, setCompassButtonVisible, setCompassNote, updateCompass } from './ui/compass.js';
+import { renderCompass, setCompassButtonVisible, setCompassMode, setCompassNote, updateCompass } from './ui/compass.js';
+import { renderSatelliteAdvice } from './ui/satelliteAdvice.js';
+import { MODE_LABEL, hideModeGate, renderModeChip, showModeGate } from './ui/modeGate.js';
 import { updateGpsBadge } from './ui/gpsBadge.js';
 import { renderLocationGate } from './ui/locationGate.js';
 import { fillBarsOptions, fillRadiusOptions, hideCityPicker, renderCityBar, setCityBusy, setCityResults, setCityStatus, setPickerMinBars, setPickerRadius, showCityPicker } from './ui/cityPicker.js';
@@ -56,7 +59,29 @@ function saveMinBars(n) {
   }
 }
 
+// Modalità scelta all'avvio: digitale terrestre ('dtt') o satellite Hot Bird ('sat'). Si ricorda.
+const MODE_KEY = 'dtt.mode';
+const isMode = (m) => m === 'dtt' || m === 'sat';
+function readSavedMode() {
+  try {
+    const m = localStorage.getItem(MODE_KEY);
+    if (isMode(m)) return m;
+  } catch {
+    /* archiviazione non disponibile: si chiede di nuovo */
+  }
+  return null;
+}
+function saveMode(mode) {
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    /* modalità privata: la scelta vale solo per questa sessione */
+  }
+}
+
 const store = createStore({
+  mode: null, // 'dtt' | 'sat' | null (ancora da scegliere)
+  sat: null, // { satellite, pointing, horizon:{ state:'loading'|'done', ... } }
   gps: { state: 'waiting', accuracy: null, message: null },
   userPos: null,
   radiusKm: null,
@@ -181,7 +206,8 @@ function applyNearby(data, pending) {
  * `onlyRanking` salta la fase 1 (cambio di ordinamento: l'elenco c'è già).
  */
 async function recompute({ onlyRanking = false } = {}) {
-  const { userPos, regionsStatus } = store.get();
+  const { userPos, regionsStatus, mode } = store.get();
+  if (mode !== 'dtt') return; // in modalità satellite gli impianti non servono
   if (!userPos) return;
   if (regionsStatus !== 'ready') return; // gli impianti non sono ancora caricati: si riparte a caricamento finito
 
@@ -262,6 +288,7 @@ function retryLineOfSight() {
 
 async function requestLineOfSight() {
   const state = store.get();
+  if (state.mode !== 'dtt') return;
   const tower = selectedTower(state);
   if (!tower || !state.userPos) return;
 
@@ -298,13 +325,122 @@ async function requestLineOfSight() {
   }
 }
 
+/* ---------- Satellite (Hot Bird 13°E) ---------- */
+
+let satAbort = null;
+let satKey = null;
+const satCache = new Map();
+
+/** Calcola dove puntare la parabola: la direzione è immediata, l'orizzonte richiede le quote del terreno. */
+function updateSatellite({ retry = false } = {}) {
+  const { mode, userPos } = store.get();
+  if (mode !== 'sat' || !userPos) return;
+
+  const key = `${userPos.lat.toFixed(3)},${userPos.lon.toFixed(3)}`;
+  if (key === satKey && !retry) return;
+  satKey = key;
+  satAbort?.abort();
+
+  if (satCache.has(key)) {
+    store.set({ sat: satCache.get(key) });
+    return;
+  }
+
+  const pointing = satellitePointing(userPos.lat, userPos.lon);
+  store.set({ sat: { satellite: DEFAULT_SATELLITE, pointing, horizon: { state: 'loading' } } });
+
+  const controller = new AbortController();
+  satAbort = controller;
+  fetchSatellite(userPos.lat, userPos.lon, { signal: controller.signal })
+    .then((result) => {
+      if (key !== satKey) return;
+      const sat = { ...result, horizon: { state: 'done', ...result.horizon } };
+      if (result.horizon?.error) satKey = null; // quote non raggiungibili: non si memorizza, si può ritentare
+      else satCache.set(key, sat);
+      store.set({ sat });
+    })
+    .catch((err) => {
+      if (err?.name === 'AbortError' || key !== satKey) return;
+      console.error(err);
+      satKey = null;
+      store.set({ sat: { satellite: DEFAULT_SATELLITE, pointing, horizon: { state: 'done', status: 'unknown', error: err?.message ?? 'errore imprevisto' } } });
+    });
+}
+
+function retrySatellite() {
+  satKey = null;
+  updateSatellite({ retry: true });
+}
+
+/** Punto fittizio a pochi km nella direzione del satellite: serve solo a disegnare la linea di puntamento sulla mappa. */
+const SAT_LINE_KM = 2.5;
+let satTargetCache = null;
+function satelliteMapTarget(userPos, azimuthDeg) {
+  if (!userPos || !Number.isFinite(azimuthDeg)) return null;
+  if (satTargetCache && satTargetCache.userPos === userPos && satTargetCache.az === azimuthDeg) return satTargetCache.target;
+  const a = (azimuthDeg * Math.PI) / 180;
+  const lat = userPos.lat + (SAT_LINE_KM * Math.cos(a)) / 111.32;
+  const lon = userPos.lon + (SAT_LINE_KM * Math.sin(a)) / (111.32 * Math.max(0.05, Math.cos((userPos.lat * Math.PI) / 180)));
+  const target = { id: 'sat', name: DEFAULT_SATELLITE.name, lat, lon, satellite: true, azimuth: azimuthDeg };
+  satTargetCache = { userPos, az: azimuthDeg, target };
+  return target;
+}
+
+/** La posizione è cambiata: ricalcola ciò che serve alla modalità attiva. */
+function onPositionChange() {
+  recompute();
+  updateSatellite();
+}
+
+/** Cambia modalità (scelta iniziale o dal pulsante in alto). */
+function setMode(mode, { simulatedPosition = null } = {}) {
+  if (!isMode(mode)) return;
+  const previous = store.get().mode;
+  saveMode(mode);
+  hideModeGate();
+  if (previous === mode) return;
+
+  document.body.dataset.mode = mode;
+  renderModeChip(mode, () => showModeGate({ onPick: setMode, current: store.get().mode }));
+  setCompassMode(mode);
+  nearbyAbort?.abort();
+  losAbort?.abort();
+  store.set({ mode });
+
+  if (mode === 'sat') {
+    hideCityPicker();
+    renderCityBar(null);
+    $('data-source').textContent = 'non usati in modalità satellite';
+    satKey = null;
+    updateSatellite();
+  } else {
+    satAbort?.abort();
+    enterTerrestrial(simulatedPosition);
+  }
+}
+
+/** Digitale terrestre: città di riferimento (salvata, ricavata dalla posizione simulata, oppure da chiedere). */
+async function enterTerrestrial(simulatedPosition) {
+  const saved = store.get().city ?? readSavedCity();
+  if (saved) {
+    await loadCity(saved, { silent: true });
+  } else if (simulatedPosition) {
+    const region = nearestRegion(simulatedPosition.lat, simulatedPosition.lon);
+    await loadCity({ name: region.name, province: null, region: region.name, regionId: region.id, lat: simulatedPosition.lat, lon: simulatedPosition.lon, fromRegion: true }, { silent: true });
+  } else {
+    openCityPicker();
+  }
+}
+
 /* ---------- Render (solo ciò che è cambiato) ---------- */
 
 function bindRendering() {
   let prev = {};
 
   store.subscribe((s) => {
-    const tower = selectedTower(s);
+    const sat = s.mode === 'sat';
+    const tower = sat ? null : selectedTower(s);
+    const modeChanged = s.mode !== prev.mode;
 
     if (s.gps !== prev.gps) updateGpsBadge(s.gps);
     if (s.maxKm !== prev.maxKm) $('radius-select').value = String(s.maxKm);
@@ -318,6 +454,8 @@ function bindRendering() {
     const waitingFor = !s.city ? 'city' : s.regionsStatus === 'loading' ? 'data' : s.regionsStatus === 'error' ? 'city' : null;
 
     if (
+      !sat &&
+      (modeChanged ||
       view !== prev.view ||
       s.selectedId !== prev.selectedId ||
       s.radiusKm !== prev.radiusKm ||
@@ -326,7 +464,7 @@ function bindRendering() {
       s.minBars !== prev.minBars ||
       s.belowMinBars !== prev.belowMinBars ||
       waitingFor !== prev.waitingFor ||
-      hasPosition !== prev.hasPosition
+      hasPosition !== prev.hasPosition)
     ) {
       renderTowerList(view.list, s.selectedId, selectTower, {
         radiusKm: s.radiusKm,
@@ -347,21 +485,28 @@ function bindRendering() {
       });
     }
 
-    if (tower !== prev.tower || s.los !== prev.los || s.towers !== prev.towers) {
+    if (sat) {
+      if (modeChanged || s.sat !== prev.sat || hasPosition !== prev.hasPosition) {
+        renderSatelliteAdvice($('advice-text'), { sat: s.sat, hasPosition, onRetry: retrySatellite });
+      }
+    } else if (modeChanged || tower !== prev.tower || s.los !== prev.los || s.towers !== prev.towers) {
       renderAdvice($('advice-text'), { tower, los: s.los, hasPosition, radiusKm: s.radiusKm ?? 50, onRetry: retryLineOfSight });
     }
 
-    if (tower !== prev.tower) renderChannels(tower);
+    if (tower !== prev.tower || modeChanged) renderChannels(tower);
 
     // La mappa mostra sempre la tua posizione e tutti gli impianti compatibili, anche prima di sceglierne uno.
-    if (s.userPos && (tower !== prev.tower || s.userPos !== prev.userPos || view !== prev.view)) {
-      const fit = !prev.userPos || Boolean(tower && prev.tower?.id !== tower.id);
-      mapUI.update(s.userPos, tower, { fit, towers: view.list, onSelect: selectTower });
+    // In modalità satellite la mappa mostra la tua posizione e la linea verso il satellite, senza impianti.
+    const mapTarget = sat ? satelliteMapTarget(s.userPos, s.sat?.pointing?.azimuthDeg) : tower;
+    if (s.userPos && (mapTarget !== prev.mapTarget || s.userPos !== prev.userPos || view !== prev.view || modeChanged)) {
+      const fit = !prev.userPos || modeChanged || Boolean(mapTarget && prev.mapTarget?.id !== mapTarget.id);
+      mapUI.update(s.userPos, mapTarget, { fit, towers: sat ? [] : view.list, onSelect: selectTower });
     }
 
-    if (tower?.azimuth !== prev.tower?.azimuth || s.heading !== prev.heading) {
+    const targetAzimuth = sat ? s.sat?.pointing?.azimuthDeg : tower?.azimuth;
+    if (targetAzimuth !== prev.targetAzimuth || s.heading !== prev.heading) {
       updateCompass({
-        azimuth: tower?.azimuth,
+        azimuth: targetAzimuth,
         heading: s.heading,
         tolerance: CONFIG.compass.alignToleranceDeg
       });
@@ -379,6 +524,10 @@ function bindRendering() {
       belowMinBars: s.belowMinBars,
       selectedId: s.selectedId,
       tower,
+      mode: s.mode,
+      sat: s.sat,
+      mapTarget,
+      targetAzimuth,
       los: s.los,
       userPos: s.userPos,
       heading: s.heading,
@@ -428,7 +577,7 @@ function handleFix(coords) {
   if (!shouldAcceptFix(userPos, coords, CONFIG.gps)) return;
 
   store.set({ userPos: coords });
-  recompute();
+  onPositionChange();
 }
 
 function handleGpsError({ kind, message, fatal }) {
@@ -481,7 +630,7 @@ function setManualPosition(lat, lon, source = 'manual') {
     userPos: { lat, lon, accuracy: 5, altitude: null, timestamp: Date.now() },
     gps: { state: 'good', accuracy: null, message: source === 'url' ? 'Posizione simulata' : 'Posizione manuale' }
   });
-  recompute();
+  onPositionChange();
 }
 
 /** Restituisce un messaggio d'errore oppure null. */
@@ -521,7 +670,7 @@ function useCoarseFix() {
     userPos: coarseFix,
     gps: { state: 'fair', accuracy: coarseFix.accuracy, message: `GPS ±${coarseFix.accuracy}m (approssimata)` }
   });
-  recompute();
+  onPositionChange();
 }
 
 function setSimulatedHeading(deg) {
@@ -613,6 +762,12 @@ function simulatedFromUrl() {
     position: validPos ? { lat, lon } : null,
     heading: Number.isFinite(heading) ? ((heading % 360) + 360) % 360 : null
   };
+}
+
+/** `?mode=sat` o `?mode=dtt` sceglie la modalità senza passare dalla schermata iniziale. */
+function modeFromUrl() {
+  const m = new URLSearchParams(window.location.search).get('mode');
+  return isMode(m) ? m : null;
 }
 
 let elevationNoticeShown = false;
@@ -889,14 +1044,11 @@ export async function startApp() {
     setManualPosition(simulated.position.lat, simulated.position.lon, 'url');
   }
 
-  // La città di riferimento si chiede una volta e si ricorda. Con una posizione simulata nell'indirizzo (prove) non serve.
-  const saved = readSavedCity();
-  if (saved) {
-    await loadCity(saved, { silent: true });
-  } else if (simulated.position) {
-    const region = nearestRegion(simulated.position.lat, simulated.position.lon);
-    await loadCity({ name: region.name, province: null, region: region.name, regionId: region.id, lat: simulated.position.lat, lon: simulated.position.lon, fromRegion: true }, { silent: true });
+  // La modalità (terrestre o satellite) si sceglie per prima e si ricorda; `?mode=` la imposta direttamente.
+  const mode = modeFromUrl() ?? readSavedMode();
+  if (mode) {
+    setMode(mode, { simulatedPosition: simulated.position });
   } else {
-    openCityPicker();
+    showModeGate({ onPick: (m) => setMode(m, { simulatedPosition: simulated.position }), current: null });
   }
 }
