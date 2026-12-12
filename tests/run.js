@@ -7,6 +7,9 @@ import { SimulatedElevation, OpenMeteoElevation, OpenElevation, ChainedElevation
 import { PointerService } from '../js/services/pointerService.js';
 import { titleCase, parseTowerName, formatKm } from '../js/ui/format.js';
 import { schematicSvg } from '../js/ui/map.js';
+import { REGIONS, REGIONS_BY_ID, bboxDistanceKm, findRegionByName, nearestRegion, regionsNear, regionsToLoad, regionFileCandidates, regionCenter } from '../js/core/regions.js';
+import { RegionDataStore } from '../js/services/regionData.js';
+import { parseCityResults, searchCities } from '../js/services/geocoding.js';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -210,6 +213,169 @@ test('schema di riserva: altri impianti come punti, selezionato in evidenza', ()
 test('schema di riserva della mappa: SVG con utente e impianto', () => {
   const svg = schematicSvg({ lat: 40, lon: 16 }, { lat: 40.1, lon: 16.1, name: 'X' });
   assert(String(svg).includes('<svg'));
+});
+
+
+/* ---------- regioni: quali file scaricare ---------- */
+const MATERA = { lat: 40.667, lon: 16.604 };
+test('regioni: 20 regioni, id unici, confinanti esistenti e reciproci', () => {
+  eq(REGIONS.length, 20);
+  eq(new Set(REGIONS.map((r) => r.id)).size, 20);
+  for (const r of REGIONS) for (const n of r.neighbors) {
+    assert(REGIONS_BY_ID.has(n), `${r.id}: confinante sconosciuta ${n}`);
+    assert(REGIONS_BY_ID.get(n).neighbors.includes(r.id), `${r.id}-${n} non reciproci`);
+  }
+});
+test('regioni: nome -> regione (apostrofi, accenti, trattini, inglese)', () => {
+  eq(findRegionByName("Valle d'Aosta")?.id, 'valle-d-aosta');
+  eq(findRegionByName('Basilicata')?.id, 'basilicata');
+  eq(findRegionByName('Trentino-Alto Adige/Südtirol')?.id, 'trentino-alto-adige');
+  eq(findRegionByName('Tuscany')?.id, 'toscana');
+  eq(findRegionByName('Friuli-Venezia Giulia')?.id, 'friuli-venezia-giulia');
+  eq(findRegionByName('Atlantide'), null);
+});
+test('regioni: nearestRegion riconosce punti noti', () => {
+  eq(nearestRegion(40.64, 15.80).id, 'basilicata'); // Potenza
+  eq(nearestRegion(45.50, 10.20).id, 'lombardia'); // Brescia
+  eq(nearestRegion(41.9, 12.5).id, 'lazio');
+  eq(nearestRegion(39.2, 9.1).id, 'sardegna');
+});
+test('regioni: da Matera si caricano Basilicata e le confinanti entro 50 km (+margine)', () => {
+  const ids = regionsToLoad('basilicata', MATERA, 50);
+  eq(ids[0], 'basilicata');
+  assert(ids.includes('puglia'), 'manca la Puglia (Gioia del Colle è a ~30 km)');
+  assert(!ids.includes('lombardia') && !ids.includes('sicilia'), 'regioni non confinanti caricate');
+});
+test('regioni: da Matera il raggio più stretto non scarica regioni lontane', () => {
+  // Ovest della Basilicata (Lagonegro): la Puglia è a oltre 60 km, la Campania è vicina.
+  const ids = regionsToLoad('basilicata', { lat: 40.12, lon: 15.77 }, 20, 0);
+  assert(!ids.includes('puglia'), 'Puglia troppo lontana per 20 km');
+  assert(ids.includes('campania'), 'la Campania è a pochi km');
+});
+test('regioni: la Sardegna non ha confinanti, carica solo se stessa', () => {
+  eq(regionsToLoad('sardegna', { lat: 40, lon: 9 }, 50), ['sardegna']);
+});
+test('regioni: id sconosciuto -> nessun file', () => eq(regionsToLoad('nessuna', MATERA, 50), []));
+test('regioni: regionsNear cerca anche regioni non confinanti con la città scelta', () => {
+  const near = regionsNear(41.4, 15.8, 50); // al confine Puglia-Basilicata-Campania
+  assert(near.includes('puglia') && near.includes('basilicata'), near.join(','));
+  assert(regionsNear(45.50, 10.20, 50).includes('lombardia'));
+  assert(!regionsNear(45.50, 10.20, 50).includes('sicilia'));
+});
+test('regioni: distanza dal riquadro 0 se dentro', () => eq(bboxDistanceKm(REGIONS_BY_ID.get('basilicata').bbox, MATERA.lat, MATERA.lon), 0));
+test('regioni: nomi di file candidati (maiuscole, trattini, apostrofi, override)', () => {
+  const c = regionFileCandidates(REGIONS_BY_ID.get('valle-d-aosta'));
+  for (const f of ["Valle d'Aosta.json", 'valle-d-aosta.json', 'Valle-d-Aosta.json', 'ValledAosta.json', 'Valle_d_Aosta.json']) assert(c.includes(f), `manca ${f}`);
+  eq(regionFileCandidates(REGIONS_BY_ID.get('basilicata'), 'Lucania.json')[0], 'Lucania.json');
+  eq(new Set(c).size, c.length, 'duplicati');
+});
+
+/* ---------- file regionali ---------- */
+const tw = (id, name, lat, lon) => ({ id, name, lat, lon, alt: 100, pol: 'Verticale (V)', erp: 30, mux: ['RAI'], channels: [{ channel: '26', operator: 'RAI', bouquet: 'Mux-A', standard: 'DVB-T', erpH: null, erpV: 30, freqMhz: 514 }] });
+const filesFetch = (files, log = []) => async (url) => {
+  const name = decodeURIComponent(String(url).split('/').pop());
+  log.push(name);
+  if (files[name] === 'down') throw new TypeError('network');
+  if (!(name in files)) return { ok: false, status: 404, json: async () => ({}) };
+  if (files[name] === 'bad') return { ok: true, status: 200, json: async () => { throw new SyntaxError('json'); } };
+  return { ok: true, status: 200, json: async () => files[name] };
+};
+const regionFile = (...towers) => ({ meta: { source: 'AGCOM', generatedAt: '2026-12-10T08:00:00+00:00' }, towers });
+const mkStore = (files, log, extra = {}) => new RegionDataStore({ baseUrl: 'http://x/data/', fetchImpl: filesFetch(files, log), ...extra });
+
+test('file regionali: carica solo le regioni richieste e prefissa gli id', async () => {
+  const log = [];
+  const st = mkStore({ 'Basilicata.json': regionFile(tw(1, 'A', 40.6, 16.6)), 'Puglia.json': regionFile(tw(1, 'B', 40.8, 16.9)) }, log);
+  const r = await st.ensure(['basilicata', 'puglia']);
+  eq(r.loaded, ['basilicata', 'puglia']); eq(r.missing, []);
+  eq(st.towers.map((t) => t.id).sort(), ['basilicata:1', 'puglia:1']);
+  assert(!log.some((n) => /Lombardia/i.test(n)), 'ha scaricato una regione non richiesta');
+  eq(st.find('puglia:1').name, 'B');
+  assert(st.version > 0);
+});
+test('file regionali: prova i nomi alternativi dopo un 404 e ricorda quello giusto', async () => {
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  const log = [];
+  const st = mkStore({ 'friuli-venezia-giulia.json': regionFile(tw(1, 'A', 46, 13)) }, log, { storage });
+  await st.ensure(['friuli-venezia-giulia']);
+  assert(st.isLoaded('friuli-venezia-giulia'));
+  eq(mem.get('dtt.regionFile.friuli-venezia-giulia'), 'friuli-venezia-giulia.json');
+  const log2 = [];
+  const st2 = mkStore({ 'friuli-venezia-giulia.json': regionFile(tw(1, 'A', 46, 13)) }, log2, { storage });
+  await st2.ensure(['friuli-venezia-giulia']);
+  eq(log2.length, 1, 'al secondo avvio deve provare solo il nome già noto');
+});
+test('file regionali: file mancante -> segnalato, le altre regioni restano', async () => {
+  const st = mkStore({ 'Basilicata.json': regionFile(tw(1, 'A', 40.6, 16.6)) });
+  const r = await st.ensure(['basilicata', 'puglia']);
+  eq(r.loaded, ['basilicata']); eq(r.missing.length, 1); eq(r.missing[0].id, 'puglia');
+  assert(/non trovato/.test(r.missing[0].error), r.missing[0].error);
+  assert(st.hasFailed('puglia') && !st.hasFailed('basilicata'));
+});
+test('file regionali: rete assente e JSON non valido hanno messaggi diversi e non provano altri nomi', async () => {
+  const log = [];
+  const st = mkStore({ 'Basilicata.json': 'down' }, log);
+  const r = await st.ensure(['basilicata']);
+  assert(/connessione/.test(r.missing[0].error), r.missing[0].error); eq(log.length, 1);
+  const st2 = mkStore({ 'Puglia.json': 'bad' });
+  assert(/JSON/.test((await st2.ensure(['puglia'])).missing[0].error));
+});
+test('file regionali: stesso impianto in due file contato una volta; righe non valide contate', async () => {
+  const st = mkStore({
+    'Basilicata.json': regionFile(tw(1, 'CONFINE', 40.9, 16.9), tw(2, 'X', 0, 0)),
+    'Puglia.json': regionFile(tw(7, 'CONFINE', 40.9, 16.9))
+  });
+  await st.ensure(['basilicata', 'puglia']);
+  eq(st.towers.length, 1); eq(st.dropped, 1);
+});
+test('file regionali: richieste ripetute o in parallelo scaricano una sola volta', async () => {
+  const log = [];
+  const st = mkStore({ 'Basilicata.json': regionFile(tw(1, 'A', 40.6, 16.6)) }, log);
+  await Promise.all([st.ensure(['basilicata']), st.ensure(['basilicata'])]);
+  await st.ensure(['basilicata']);
+  eq(log.length, 1);
+});
+test('file regionali: meta riassume regioni, conteggi e data', async () => {
+  const st = mkStore({ 'Basilicata.json': regionFile(tw(1, 'A', 40.6, 16.6), tw(2, 'B', 40.7, 16.7)) });
+  await st.ensure(['basilicata']);
+  const m = st.meta;
+  eq(m.regions[0].name, 'Basilicata'); eq(m.regions[0].count, 2); assert(m.regions[0].generatedAt);
+});
+test('servizio: lavora su un dataset che cresce (regioni caricate dopo)', async () => {
+  const st = mkStore({ 'Basilicata.json': regionFile(tw(1, 'A', 40.7, 16.6)), 'Puglia.json': regionFile(tw(1, 'B', 40.9, 16.8)) });
+  const svc = new PointerService(st, new SimulatedElevation(() => 100));
+  await st.ensure(['basilicata']);
+  eq((await svc.nearby(MATERA.lat, MATERA.lon, { maxKm: 50 })).towers.length, 1);
+  await st.ensure(['puglia']);
+  eq((await svc.nearby(MATERA.lat, MATERA.lon, { maxKm: 50 })).towers.length, 2);
+  eq(svc.findTower('puglia:1').name, 'B');
+  eq(svc.meta().regions.length, 2);
+});
+
+/* ---------- ricerca del comune ---------- */
+const geo = (name, admin1, lat, lon, extra = {}) => ({ name, admin1, latitude: lat, longitude: lon, country_code: 'IT', ...extra });
+test('città: risultati in Italia, con regione, provincia e ordinamento per popolazione', () => {
+  const out = parseCityResults({ results: [
+    geo('Matera', 'Basilicata', 40.667, 16.604, { admin2: 'Provincia di Matera', population: 60000 }),
+    { name: 'Matera', admin1: 'X', latitude: 1, longitude: 1, country_code: 'US' },
+    geo('Matera', 'Basilicata', 40.667, 16.604, { admin2: 'Provincia di Matera', population: 60000 }),
+    geo('Matera Piccola', 'Sicilia', 37.5, 14, { population: 100 })
+  ] });
+  eq(out.length, 2); eq(out[0].regionId, 'basilicata'); eq(out[0].province, 'Matera'); eq(out[1].regionId, 'sicilia');
+});
+test('città: regione non riconosciuta -> si deduce dalla posizione; dati incompleti ignorati', () => {
+  const out = parseCityResults({ results: [geo('Milano', 'Lombardy?', 45.46, 9.19), { name: 'x' }, geo('Senza coordinate', 'Lazio', 'a', 'b')] });
+  eq(out.length, 1); eq(out[0].regionId, 'lombardia');
+  eq(parseCityResults(null), []); eq(parseCityResults({}), []);
+});
+test('città: ricerca breve non chiama il servizio; errori di rete diventano GeocodingError', async () => {
+  let calls = 0;
+  eq(await searchCities('a', { getJson: async () => { calls++; return {}; } }), []); eq(calls, 0);
+  await rejects(() => searchCities('Matera', { getJson: async () => { throw new Error('rete'); } }), 'GeocodingError');
+  const urls = [];
+  await searchCities("Sant'Arcangelo", { getJson: async (u) => { urls.push(u); return { results: [] }; } });
+  assert(urls[0].includes('countryCode=IT') && urls[0].includes(encodeURIComponent("Sant'Arcangelo")), urls[0]);
 });
 
 /* ---------- esecuzione ---------- */

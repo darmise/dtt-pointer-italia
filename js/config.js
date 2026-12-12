@@ -18,6 +18,10 @@ export const CONFIG = {
     alignToleranceDeg: 4,
     noDataTimeoutMs: 2500
   },
+  // Nomi dei file regionali in data/ quando NON coincidono con il nome della regione
+  // (di solito non serve: l'app prova da sola "Basilicata", "basilicata", "friuli-venezia-giulia"...).
+  // Esempio: { 'valle-d-aosta': 'VdA', 'trentino-alto-adige': 'TAA' }  ->  data/VdA.json, data/TAA.json
+  regionFiles: {},
   // Parametri di calcolo (erano nel backend Python)
   calc: {
     freqMhz: 600, // centro banda UHF DTT (470-694 MHz)

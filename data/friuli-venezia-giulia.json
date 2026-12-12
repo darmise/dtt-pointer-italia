@@ -1,0 +1,3558 @@
+{
+  "meta": {
+    "source": "AGCOM - Catasto nazionale delle frequenze",
+    "license": "da verificare: vedi le Avvertenze per gli utenti del Catasto pubblico AGCOM",
+    "coverage": "partial",
+    "files": [
+      "friuli.xls"
+    ],
+    "mergeRadiusM": 150.0,
+    "erpUnit": "dBW",
+    "generatedAt": "2026-12-11T15:14:31+00:00",
+    "count": 77
+  },
+  "towers": [
+    {
+      "id": 1,
+      "name": "MUGGIA - LOC. DARSELLA DI CHIAMPORE - MUGGIA (TS)",
+      "lat": 45.598056,
+      "lon": 13.743056,
+      "alt": 172,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 38.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 36.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170708"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 36.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF170637"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 37.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF170540"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 37.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF170579"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 38.0,
+          "freqMhz": 658.0,
+          "plantId": "CNF170363"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 37.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF170501"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 38.0,
+          "freqMhz": 682.0,
+          "plantId": "CNF170382"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 38.0,
+          "freqMhz": 690.0,
+          "plantId": "CNF170372"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "TRIESTE MUGGIA - CHIAMPORE - MUGGIA (TS)",
+      "lat": 45.601389,
+      "lon": 13.740278,
+      "alt": 145,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 35.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 35.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165228"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 35.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170359"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 31.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF170437"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165247"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "CONCONELLO - VIA DELLA BELLAVISTA - LOC. CONCONELLO MONTE BELVE - TRIESTE (TS)",
+      "lat": 45.673333,
+      "lon": 13.7975,
+      "alt": 420,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 33.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 498.0,
+          "plantId": "CNF170706"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 506.0,
+          "plantId": "CNF170635"
+        },
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 33.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165227"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 33.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170358"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": 26.0,
+          "erpV": null,
+          "freqMhz": 562.0,
+          "plantId": "CNF170436"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 594.0,
+          "plantId": "CNF170538"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF170577"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 33.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165246"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 658.0,
+          "plantId": "CNF170362"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 674.0,
+          "plantId": "CNF170499"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 682.0,
+          "plantId": "CNF170381"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": 32.0,
+          "erpV": null,
+          "freqMhz": 690.0,
+          "plantId": "CNF170371"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "TRIESTE BOVEDO - MONTE RADIO - TRIESTE (TS)",
+      "lat": 45.673611,
+      "lon": 13.764722,
+      "alt": 181,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 15.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 15.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170357"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "TRIESTE BOVEDO - TRIESTE (TS)",
+      "lat": 45.676389,
+      "lon": 13.768889,
+      "alt": 215,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 18.0,
+      "mux": [
+        "RAI WAY S.P.A. - DL06"
+      ],
+      "channels": [
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF170435"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "GORIZIA M.S.MICHELE - M.S. MICHELE - SAGRADO (GO)",
+      "lat": 45.885278,
+      "lon": 13.541944,
+      "alt": 273,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 25.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165215"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170342"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF170432"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": null,
+          "erpV": 24.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165234"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "SAN MICHELE - VIA PETEANO - LOC. SAN MICHELE DEL CARSO - SAGRADO (GO)",
+      "lat": 45.894722,
+      "lon": 13.555556,
+      "alt": 120,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 29.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170712"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF170641"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF170544"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF170583"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 658.0,
+          "plantId": "CNF170366"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF170505"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 28.0,
+          "freqMhz": 682.0,
+          "plantId": "CNF170385"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 29.0,
+          "freqMhz": 690.0,
+          "plantId": "CNF170375"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "POLCENIGO - COLLE S. FLORIANO - POLCENIGO (PN)",
+      "lat": 46.026111,
+      "lon": 12.500833,
+      "alt": 155,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 18.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170348"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF177289"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "PREPOTTO - COLLE GUARDAFUOCO - PREPOTTO (UD)",
+      "lat": 46.035833,
+      "lon": 13.468056,
+      "alt": 220,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170350"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "UDINE - UDINE SUD - UDINE (UD)",
+      "lat": 46.038611,
+      "lon": 13.254722,
+      "alt": 95,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 37.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 37.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165229"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 37.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170360"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF170438"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": null,
+          "erpV": 37.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165248"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "PIANCAVALLO 1 - LOC. CASTALDIA - VIA COLLALTO, 7 - AVIANO (PN)",
+      "lat": 46.088056,
+      "lon": 12.532222,
+      "alt": 1107,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 46.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": 42.0,
+          "erpV": null,
+          "freqMhz": 498.0,
+          "plantId": "CNF170710"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": 43.0,
+          "erpV": null,
+          "freqMhz": 506.0,
+          "plantId": "CNF170639"
+        },
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 45.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165224"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 45.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170349"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": 37.0,
+          "erpV": null,
+          "freqMhz": 562.0,
+          "plantId": "CNF170434"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": 43.0,
+          "erpV": null,
+          "freqMhz": 594.0,
+          "plantId": "CNF170542"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 44.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF170581"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 46.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165243"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": 44.0,
+          "erpV": null,
+          "freqMhz": 658.0,
+          "plantId": "CNF170365"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": 44.0,
+          "erpV": null,
+          "freqMhz": 674.0,
+          "plantId": "CNF170503"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": 44.0,
+          "erpV": null,
+          "freqMhz": 682.0,
+          "plantId": "CNF170384"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": 44.0,
+          "erpV": null,
+          "freqMhz": 690.0,
+          "plantId": "CNF170374"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "PURGESSIMO - VIA MONTE PURGESSIMO - CIVIDALE DEL FRIULI (UD)",
+      "lat": 46.105556,
+      "lon": 13.486944,
+      "alt": 448,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 25.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170711"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF170640"
+        },
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165217"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170346"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF170433"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 14.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF170543"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 14.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF170582"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": null,
+          "erpV": 25.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165236"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 15.0,
+          "freqMhz": 658.0,
+          "plantId": "CNF176802"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 15.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF170504"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 15.0,
+          "freqMhz": 682.0,
+          "plantId": "CNF176913"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 15.0,
+          "freqMhz": 690.0,
+          "plantId": "CNF176812"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "TORREANO (UD)",
+      "lat": 46.115833,
+      "lon": 13.420833,
+      "alt": 181,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 19.0,
+      "mux": [
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF164023"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "FORCELLA DI GIAIS - AVIANO (PN)",
+      "lat": 46.125,
+      "lon": 12.555556,
+      "alt": 1526,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 23.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170339"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "SAVOGNA - ALTOVIZZA - SAN PIETRO AL NATISONE (UD)",
+      "lat": 46.149444,
+      "lon": 13.526944,
+      "alt": 425,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 16.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170352"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "GRIMACCO (UD)",
+      "lat": 46.154167,
+      "lon": 13.570833,
+      "alt": 405,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170343"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "PEDROSA - B.GO PEDROSA - LOC. PEDROSA PRATI DELLA CHIESA - FAEDIS (UD)",
+      "lat": 46.159444,
+      "lon": 13.400278,
+      "alt": 780,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 34.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170709"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF170638"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF170541"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF170580"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 33.0,
+          "freqMhz": 658.0,
+          "plantId": "CNF170364"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 34.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF170502"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 33.0,
+          "freqMhz": 682.0,
+          "plantId": "CNF170383"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 33.0,
+          "freqMhz": 690.0,
+          "plantId": "CNF170373"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "PULFERO - MEZZANA - SAN PIETRO AL NATISONE (UD)",
+      "lat": 46.160278,
+      "lon": 13.501389,
+      "alt": 460,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 19.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170351"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "GRIZZO - CIMA MONTE SPIA - MONTEREALE VALCELLINA (PN)",
+      "lat": 46.161111,
+      "lon": 12.652222,
+      "alt": 548,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 9.0,
+      "mux": [
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 9.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF164206"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "TOPOLO' - STRADA PER TRUSGNE - DRENCHIA (UD)",
+      "lat": 46.166389,
+      "lon": 13.605278,
+      "alt": 570,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 14.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170355"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "ERBEZZO - STRADA PER MARSEU - UDINE (UD)",
+      "lat": 46.183056,
+      "lon": 13.479444,
+      "alt": 325,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 16.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170335"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "STUPIZZA - GOREGNAVAS - PULFERO (UD)",
+      "lat": 46.191111,
+      "lon": 13.461389,
+      "alt": 680,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170353"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "ANDREIS - F.LLA PALLA BARZANA - ANDREIS (PN)",
+      "lat": 46.196111,
+      "lon": 12.658333,
+      "alt": 850,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 24.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 24.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170331"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "FORGARIA - M. DI RAGOGNA - RAGOGNA (UD)",
+      "lat": 46.196944,
+      "lon": 12.996667,
+      "alt": 496,
+      "antennaHeight": null,
+      "pol": "Mista (H e V)",
+      "erp": 19.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 18.0,
+          "erpV": 17.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165213"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 18.0,
+          "erpV": 18.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170340"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": 14.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF170431"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 19.0,
+          "erpV": 18.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165232"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "FAVIZ - CASTELNOVO DEL FRIULI (PN)",
+      "lat": 46.197778,
+      "lon": 12.906389,
+      "alt": 305,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 16.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170338"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "FRISANCO - VALDESTALI - FRISANCO (PN)",
+      "lat": 46.207778,
+      "lon": 12.757778,
+      "alt": 603,
+      "antennaHeight": null,
+      "pol": "Mista (H e V)",
+      "erp": 24.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 24.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170341"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": 16.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF164016"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "MADONNA DI BUIA - VIA DEL SERBATOIO S/N - BUJA (UD)",
+      "lat": 46.233333,
+      "lon": 13.118889,
+      "alt": 225,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 19.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170707"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF170636"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF170539"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF170578"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 658.0,
+          "plantId": "CNF176801"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF170500"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 682.0,
+          "plantId": "CNF176898"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 690.0,
+          "plantId": "CNF176804"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "LUSEVERA - M. CARNIZZA - TARCENTO (UD)",
+      "lat": 46.243611,
+      "lon": 13.2575,
+      "alt": 860,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 16.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170344"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "M.PALA - M. PALA - CLAUZETTO (PN)",
+      "lat": 46.244722,
+      "lon": 12.921111,
+      "alt": 1180,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170345"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "PLATISCHIS - M. RAUAN - TAIPANA (UD)",
+      "lat": 46.246944,
+      "lon": 13.381944,
+      "alt": 805,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170347"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "FAIDONA - TRAMONTI DI SOTTO (PN)",
+      "lat": 46.251389,
+      "lon": 12.744722,
+      "alt": 340,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 19.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170337"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "TAIPANA - M. PRIDOLINA - TAIPANA (UD)",
+      "lat": 46.260833,
+      "lon": 13.347222,
+      "alt": 760,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 14.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170354"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "CLAUT PINEDO - CLAUT (PN)",
+      "lat": 46.262778,
+      "lon": 12.469167,
+      "alt": 560,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 19.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170334"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164014"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "ERTO - ERTO E CASSO (PN)",
+      "lat": 46.270556,
+      "lon": 12.381667,
+      "alt": 745,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170336"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF177533"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "CIMOLAIS - S. FLORIANO - CIMOLAIS (PN)",
+      "lat": 46.286944,
+      "lon": 12.445,
+      "alt": 645,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170333"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "AVASINIS - TRASAGHIS (UD)",
+      "lat": 46.291667,
+      "lon": 13.053333,
+      "alt": 185,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 14.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165212"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170332"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165231"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "TRAMONTI DI MEZZO - TRAMONTI DI SOTTO (PN)",
+      "lat": 46.296389,
+      "lon": 12.800556,
+      "alt": 397,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF170356"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "VENZONE - M. CUMIELI - GEMONA DEL FRIULI (UD)",
+      "lat": 46.301111,
+      "lon": 13.131944,
+      "alt": 460,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 19.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165230"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF170361"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF176936"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165249"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "SOMPLAGO - MENA - CAVAZZO CARNICO (UD)",
+      "lat": 46.350278,
+      "lon": 13.07,
+      "alt": 280,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 16.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF169266"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "CESCLANS - CAVAZZO CARNICO (UD)",
+      "lat": 46.353056,
+      "lon": 13.056667,
+      "alt": 400,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 24.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 24.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169241"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164205"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "M.STAULIZZE - M. STAULIZZE - RESIUTTA (UD)",
+      "lat": 46.386667,
+      "lon": 13.249167,
+      "alt": 805,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 23.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169253"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "SELLA NEVEA - CHIUSAFORTE (UD)",
+      "lat": 46.390278,
+      "lon": 13.475278,
+      "alt": 1175,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169265"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "RESIUTTA - S.E. DI RESIUTTA - RESIUTTA (UD)",
+      "lat": 46.390556,
+      "lon": 13.221944,
+      "alt": 360,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169261"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "AMPEZZO - LOC. GOVENAL - SOCCHIEVE (UD)",
+      "lat": 46.393889,
+      "lon": 12.822222,
+      "alt": 711,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 21.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 17.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170294"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 17.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF169813"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF169238"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 21.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF177148"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF169599"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF169703"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 658.0,
+          "plantId": "CNF169983"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF169497"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 682.0,
+          "plantId": "CNF170117"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 19.0,
+          "freqMhz": 690.0,
+          "plantId": "CNF170061"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "FORNI DI SOPRA - FIENILI SILIANAS - FORNI DI SOPRA (UD)",
+      "lat": 46.3975,
+      "lon": 12.593333,
+      "alt": 874,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169244"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "FORNI DI SOTTO - COL MARANGON - AMPEZZO (UD)",
+      "lat": 46.3975,
+      "lon": 12.740833,
+      "alt": 920,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 26.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 26.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169245"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164015"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "VILLA SANTINA - COLLE SANTINA - VILLA SANTINA (UD)",
+      "lat": 46.405,
+      "lon": 12.940278,
+      "alt": 400,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 15.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169271"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164017"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "MOGGIO UDINESE (UD)",
+      "lat": 46.405278,
+      "lon": 13.189167,
+      "alt": 400,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165220"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 15.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169255"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 16.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165239"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "COLLE DI UL - AMPEZZO (UD)",
+      "lat": 46.409722,
+      "lon": 12.7625,
+      "alt": 794,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 16.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169242"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "TOLMEZZO - M.STRABUT - TOLMEZZO (UD)",
+      "lat": 46.410556,
+      "lon": 13.031111,
+      "alt": 1079,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 27.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": 27.0,
+          "freqMhz": 514.0,
+          "plantId": "CNF165226"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": 27.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF169269"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": 11.0,
+          "erpV": 24.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF169290"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 14.0,
+          "erpV": 27.0,
+          "freqMhz": 626.0,
+          "plantId": "CNF165245"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "LAGO DEL PREDIL - S.S.54 FRIULI KM 82 - TARVISIO (UD)",
+      "lat": 46.420278,
+      "lon": 13.571944,
+      "alt": 1110,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 22.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 22.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169247"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "RAVEO - TARTINIS - ENEMONZO (UD)",
+      "lat": 46.4225,
+      "lon": 12.866944,
+      "alt": 564,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169260"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "ILLEGIO - FELETEIT - TOLMEZZO (UD)",
+      "lat": 46.424722,
+      "lon": 13.046944,
+      "alt": 554,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 16.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 16.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169246"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "TOLMEZZO - VIA CURIEDI S.N. - MONTE DIVERDALCE, LOC. FUSEA - TOLMEZZO (UD)",
+      "lat": 46.435556,
+      "lon": 12.981389,
+      "alt": 1218,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 498.0,
+          "plantId": "CNF170297"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 506.0,
+          "plantId": "CNF169816"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 594.0,
+          "plantId": "CNF169602"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF169705"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 658.0,
+          "plantId": "CNF169985"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 674.0,
+          "plantId": "CNF169500"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 682.0,
+          "plantId": "CNF170119"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 690.0,
+          "plantId": "CNF170062"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "CAVE DEL PREDIL - SUD CAVE DEL PREDIL - TARVISIO (UD)",
+      "lat": 46.437778,
+      "lon": 13.571667,
+      "alt": 920,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169239"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "SAURIS - MONTE RUCHE - SAURIS (UD)",
+      "lat": 46.455278,
+      "lon": 12.715,
+      "alt": 1320,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169264"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "FORNEASO - VIA SEZZA, SN - LOC. DIMES - ZUGLIO (UD)",
+      "lat": 46.456111,
+      "lon": 13.0225,
+      "alt": 507,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 13.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 498.0,
+          "plantId": "CNF170295"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 506.0,
+          "plantId": "CNF169814"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 594.0,
+          "plantId": "CNF169600"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 610.0,
+          "plantId": "CNF168056"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 13.0,
+          "freqMhz": 674.0,
+          "plantId": "CNF169498"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "LATEIS - HOCHE BONT - SAURIS (UD)",
+      "lat": 46.456667,
+      "lon": 12.761111,
+      "alt": 1431,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 19.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169248"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "M.RUGELA - M. RUGELA - OVARO (UD)",
+      "lat": 46.458333,
+      "lon": 12.878889,
+      "alt": 790,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 18.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 18.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169251"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "LOVEA - ARTA TERME (UD)",
+      "lat": 46.481944,
+      "lon": 13.096667,
+      "alt": 680,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 18.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 18.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF169249"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "M.S.DI LUSSARI - TARVISIO (UD)",
+      "lat": 46.4825,
+      "lon": 13.520278,
+      "alt": 1750,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 14.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 11.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165218"
+        },
+        {
+          "channel": "29",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 538.0,
+          "plantId": "CNF169252"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164018"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165237"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "TARVISIO PRISNIG - LOC. MONTE PRISNIG - TARVISIO (UD)",
+      "lat": 46.493611,
+      "lon": 13.5675,
+      "alt": 1299,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 16.0,
+      "mux": [
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "DFREE S.R.L. - DFREE",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "PERSIDERA S.P.A. - Persidera 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3"
+      ],
+      "channels": [
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 506.0,
+          "plantId": "CNF169815"
+        },
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165216"
+        },
+        {
+          "channel": "28",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 530.0,
+          "plantId": "CNF170296"
+        },
+        {
+          "channel": "29",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 538.0,
+          "plantId": "CNF169250"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": 16.0,
+          "erpV": null,
+          "freqMhz": 562.0,
+          "plantId": "CNF171811"
+        },
+        {
+          "channel": "34",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 578.0,
+          "plantId": "CNF170161"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 594.0,
+          "plantId": "CNF169601"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF169704"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165235"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 658.0,
+          "plantId": "CNF169984"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 674.0,
+          "plantId": "CNF169499"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 682.0,
+          "plantId": "CNF170118"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "OVARO - OVASTA - OVARO (UD)",
+      "lat": 46.498889,
+      "lon": 12.8475,
+      "alt": 800,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165221"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169256"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164019"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165240"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "TARVISIO - TARVISIO COLONNA - TARVISIO (UD)",
+      "lat": 46.507222,
+      "lon": 13.570833,
+      "alt": 780,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 11.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "29",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": null,
+          "erpV": 11.0,
+          "freqMhz": 538.0,
+          "plantId": "CNF169267"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "ZONCOLAN RAVASCLETTO - SUTRIO (UD)",
+      "lat": 46.5075,
+      "lon": 12.932222,
+      "alt": 1713,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "DFREE S.R.L. - DFREE",
+        "CAIRO NETWORK S.R.L. - Cairo Due",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 2",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "PERSIDERA S.P.A. - Persidera 1",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 1",
+        "PERSIDERA S.P.A. - Persidera 3",
+        "PERSIDERA S.P.A. - Persidera 2"
+      ],
+      "channels": [
+        {
+          "channel": "24",
+          "operator": "DFREE S.R.L.",
+          "bouquet": "DFREE",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 498.0,
+          "plantId": "CNF170298"
+        },
+        {
+          "channel": "25",
+          "operator": "CAIRO NETWORK S.R.L.",
+          "bouquet": "Cairo Due",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 506.0,
+          "plantId": "CNF169817"
+        },
+        {
+          "channel": "36",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 2",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 594.0,
+          "plantId": "CNF169603"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF169706"
+        },
+        {
+          "channel": "44",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 1",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 658.0,
+          "plantId": "CNF176950"
+        },
+        {
+          "channel": "46",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 1",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 674.0,
+          "plantId": "CNF169501"
+        },
+        {
+          "channel": "47",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 682.0,
+          "plantId": "CNF176963"
+        },
+        {
+          "channel": "48",
+          "operator": "PERSIDERA S.P.A.",
+          "bouquet": "Persidera 2",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 690.0,
+          "plantId": "CNF176957"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "PONTEBBA (UD)",
+      "lat": 46.510833,
+      "lon": 13.312778,
+      "alt": 604,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 14.0,
+      "mux": [
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164021"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "PONTEBBA - IL CALVARIO - PONTEBBA (UD)",
+      "lat": 46.511389,
+      "lon": 13.308611,
+      "alt": 680,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 14.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165223"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169258"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 14.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165242"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "RAVASCLETTO - ALBERGO STELLA ALPINA - RAVASCLETTO (UD)",
+      "lat": 46.514444,
+      "lon": 12.9275,
+      "alt": 1331,
+      "antennaHeight": null,
+      "pol": "Verticale (V)",
+      "erp": 21.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 8.0,
+          "erpV": 21.0,
+          "freqMhz": 546.0,
+          "plantId": "CNF169259"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "CERCIVENTO - SCAIOLE - CERCIVENTO (UD)",
+      "lat": 46.522222,
+      "lon": 13.011667,
+      "alt": 620,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169240"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "TREPPO CARNICO - ENGLARO - PALUZZA (UD)",
+      "lat": 46.53,
+      "lon": 13.030278,
+      "alt": 650,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169270"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "PAULARO - PRABON - PAULARO (UD)",
+      "lat": 46.546389,
+      "lon": 13.141111,
+      "alt": 1264,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 23.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 18.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165222"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169257"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164020"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165241"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "RIGOLATO - VUEZZIS - RIGOLATO (UD)",
+      "lat": 46.554167,
+      "lon": 12.861111,
+      "alt": 867,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169262"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "M.TENCHIA - CERCIVENTO (UD)",
+      "lat": 46.554167,
+      "lon": 12.986667,
+      "alt": 1707,
+      "antennaHeight": null,
+      "pol": "Mista (H e V)",
+      "erp": 23.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI WAY S.P.A. - DL06",
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165219"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169254"
+        },
+        {
+          "channel": "32",
+          "operator": "RAI WAY S.P.A.",
+          "bouquet": "DL06",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": 23.0,
+          "freqMhz": 562.0,
+          "plantId": "CNF169289"
+        },
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164207"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 23.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165238"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "SIERRA - LOC. RIFUGIO MONTE SIERA - SAPPADA (UD)",
+      "lat": 46.556667,
+      "lon": 12.72,
+      "alt": 1619,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "ELETTRONICA INDUSTRIALE SPA - Mediaset 3"
+      ],
+      "channels": [
+        {
+          "channel": "38",
+          "operator": "ELETTRONICA INDUSTRIALE SPA",
+          "bouquet": "Mediaset 3",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 610.0,
+          "plantId": "CNF164022"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "SAPPADA - COL DEI MIRTILLI - SAPPADA (UD)",
+      "lat": 46.57,
+      "lon": 12.731389,
+      "alt": 1521,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 13.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 12.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165225"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169263"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 13.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165244"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "FORNI AVOLTRI - QUESTIS - FORNI AVOLTRI (UD)",
+      "lat": 46.579167,
+      "lon": 12.808611,
+      "alt": 1305,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 20.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-A",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR",
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-B"
+      ],
+      "channels": [
+        {
+          "channel": "26",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-A",
+          "standard": "DVB-T",
+          "erpH": 19.0,
+          "erpV": null,
+          "freqMhz": 514.0,
+          "plantId": "CNF165214"
+        },
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169243"
+        },
+        {
+          "channel": "40",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-B",
+          "standard": "DVB-T2",
+          "erpH": 20.0,
+          "erpV": null,
+          "freqMhz": 626.0,
+          "plantId": "CNF165233"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "TIMAU - PALUZZA (UD)",
+      "lat": 46.5825,
+      "lon": 13.008889,
+      "alt": 870,
+      "antennaHeight": null,
+      "pol": "Orizzontale (H)",
+      "erp": 17.0,
+      "mux": [
+        "RAI - RADIOTELEVISIONE ITALIANA S.P.A. - Mux-MR"
+      ],
+      "channels": [
+        {
+          "channel": "30",
+          "operator": "RAI - RADIOTELEVISIONE ITALIANA S.P.A.",
+          "bouquet": "Mux-MR",
+          "standard": "DVB-T",
+          "erpH": 17.0,
+          "erpV": null,
+          "freqMhz": 546.0,
+          "plantId": "CNF169268"
+        }
+      ]
+    }
+  ]
+}

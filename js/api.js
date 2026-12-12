@@ -1,8 +1,10 @@
-// Accesso ai dati dell'app. Prima era un client HTTP verso un backend: ora tutto gira nel browser
-// (dataset statico + quote del terreno da servizi pubblici), con le stesse funzioni e le stesse forme di risposta.
-import { parseDataset } from './core/towers.js';
+// Accesso ai dati dell'app. Tutto gira nel browser: i dati degli impianti sono file statici, uno per regione,
+// scaricati solo per la regione scelta e per le confinanti vicine; le quote del terreno arrivano da servizi pubblici.
+// Le funzioni e le forme di risposta sono quelle usate dall'interfaccia.
+import { CONFIG } from './config.js';
 import { createProvider, ElevationError } from './services/elevation.js';
 import { NotFoundError, PointerService, SORT_MODES } from './services/pointerService.js';
+import { RegionDataStore } from './services/regionData.js';
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -12,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const DATASET_URL = new URL('../data/ripetitori-italia.json', import.meta.url);
+const DATA_URL = new URL('../data/', import.meta.url);
 
 /** `?terrain=simulated` usa un terreno finto (demo offline); altrimenti quote reali da Open-Meteo. */
 function terrainFromUrl() {
@@ -20,53 +22,40 @@ function terrainFromUrl() {
   return value === 'simulated' ? 'simulated' : 'open-meteo';
 }
 
-let servicePromise = null;
-
-async function loadService() {
-  let response;
+function safeStorage() {
   try {
-    // 'no-cache': il browser riverifica sempre il file (GitHub Pages lo tiene in cache 10 minuti), ma non lo riscarica se è invariato.
-    response = await fetch(DATASET_URL, { cache: 'no-cache' });
+    return globalThis.localStorage ?? null;
   } catch {
-    throw new ApiError(0, 'Dati degli impianti non raggiungibili (connessione assente?)');
+    return null; // accesso negato (modalità privata, blocco dei dati del sito)
   }
-  if (!response.ok) throw new ApiError(response.status, `Dati degli impianti non trovati (HTTP ${response.status})`);
-
-  let dataset;
-  try {
-    dataset = parseDataset(await response.json());
-  } catch (err) {
-    throw new ApiError(500, `Dati degli impianti non validi: ${err.message}`);
-  }
-  return new PointerService(dataset, createProvider(terrainFromUrl()));
 }
 
-/** Il dataset (anche nazionale) si scarica una sola volta; un errore consente di riprovare. */
-function getService() {
-  servicePromise ??= loadService().catch((err) => {
-    servicePromise = null;
-    throw err;
-  });
-  return servicePromise;
+export const regionStore = new RegionDataStore({ baseUrl: DATA_URL, overrides: CONFIG.regionFiles, storage: safeStorage() });
+const service = new PointerService(regionStore, createProvider(terrainFromUrl()));
+
+/** Scarica (se non già presenti) i file delle regioni indicate. { loaded: [id], missing: [{ id, error }] } */
+export function ensureRegions(ids, { signal } = {}) {
+  return regionStore.ensure(ids, { signal });
 }
+
+export const isRegionLoaded = (id) => regionStore.isLoaded(id);
+export const hasRegionFailed = (id) => regionStore.hasFailed(id);
 
 export async function fetchMeta() {
-  return (await getService()).meta();
+  return service.meta();
 }
 
 /**
- * Impianti entro il raggio. `visibility: false` = risposta immediata, ordinata per distanza;
+ * Impianti entro il raggio fra quelli caricati. `visibility: false` = risposta immediata, ordinata per distanza;
  * `visibility: true` aggiunge la verifica della visuale libera e, con sort 'visibility',
  * ordina per visuale migliore e poi per vicinanza.
  */
 export async function fetchNearby(lat, lon, { visibility = false, sort = 'visibility', signal } = {}) {
   if (!SORT_MODES.includes(sort)) throw new ApiError(400, `Ordinamento non valido: ${sort}`);
-  const service = await getService();
   return service.nearby(lat, lon, { visibility, sort, signal });
 }
 
 export async function fetchLineOfSight(lat, lon, towerId, { signal } = {}) {
-  const service = await getService();
   try {
     return await service.lineOfSight(lat, lon, towerId, { signal });
   } catch (err) {

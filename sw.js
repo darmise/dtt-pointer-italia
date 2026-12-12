@@ -1,10 +1,10 @@
 // Service worker. Strategie per tipo di risorsa:
 //  - pagine, script, CSS, icone (stessa origine): rete prima, cache come ripiego offline
-//  - data/ripetitori-italia.json: rete prima, ultima copia in cache come ripiego offline
+//  - data/<Regione>.json: rete prima, ultima copia in cache come ripiego offline (le risposte 404 non si mettono in cache)
 //  - Leaflet (unpkg): cache prima. Le tile di OpenStreetMap NON si mettono in cache qui: ci pensa la cache HTTP del
 //    browser, nel rispetto delle condizioni d'uso (vietati precaricamento e uso offline).
 // Per invalidare tutte le cache dopo modifiche importanti, incrementare VERSION.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const STATIC_CACHE = `dtt-static-${VERSION}`;
 const DATA_CACHE = `dtt-data-${VERSION}`;
 const KNOWN_CACHES = [STATIC_CACHE, DATA_CACHE];

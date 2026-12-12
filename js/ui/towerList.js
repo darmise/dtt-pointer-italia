@@ -71,9 +71,24 @@ export function renderTowerList(
   towers,
   selectedId,
   onSelect,
-  { radiusKm = null, hasPosition = false, ranking = null, sortMode = 'visibility', pending = false, onSortChange = null } = {}
+  {
+    radiusKm = null,
+    hasPosition = false,
+    ranking = null,
+    sortMode = 'visibility',
+    pending = false,
+    onSortChange = null,
+    waitingFor = null, // 'city' | 'data' | null: cosa manca prima di poter mostrare gli impianti
+    hiddenObstructed = 0, // impianti entro il raggio nascosti perché con visuale ostacolata
+    showObstructed = false,
+    allObstructed = false, // tutti ostacolati: si mostrano comunque
+    onToggleObstructed = null
+  } = {}
 ) {
-  lastArgs = { towers, selectedId, onSelect, radiusKm, hasPosition, ranking, sortMode, pending, onSortChange };
+  lastArgs = {
+    towers, selectedId, onSelect, radiusKm, hasPosition, ranking, sortMode, pending, onSortChange,
+    waitingFor, hiddenObstructed, showObstructed, allObstructed, onToggleObstructed
+  };
   const container = $('towers-list');
   $('towers-title').textContent = radiusKm ? `Impianti entro ${radiusKm} km` : 'Impianti vicini';
   $('tower-count').textContent = towers.length === 1 ? '1 impianto' : `${towers.length} impianti`;
@@ -82,6 +97,10 @@ export function renderTowerList(
 
   if (!bound) {
     container.addEventListener('click', (event) => {
+      if (event.target.closest('[data-toggle-obstructed]')) {
+        lastArgs.onToggleObstructed?.();
+        return;
+      }
       if (event.target.closest('[data-more]')) {
         expanded = !expanded;
         const a = lastArgs;
@@ -94,12 +113,18 @@ export function renderTowerList(
     bound = true;
   }
 
+  const toggle = obstructedNoteHtml({ hiddenObstructed, showObstructed, allObstructed });
+
   if (towers.length === 0) {
-    container.innerHTML = `<p class="empty">${
-      hasPosition
-        ? `Nessun impianto entro ${radiusKm ?? 50} km dalla tua posizione.`
-        : 'Gli impianti compariranno quando il GPS avrà una posizione precisa.'
-    }</p>`;
+    const message =
+      waitingFor === 'city'
+        ? 'Scegli la città di riferimento: carico gli impianti della tua zona.'
+        : waitingFor === 'data'
+          ? 'Carico gli impianti della tua zona…'
+          : hasPosition
+            ? `Nessun impianto entro ${radiusKm ?? 50} km dalla tua posizione.`
+            : 'Gli impianti compariranno quando il GPS avrà una posizione precisa.';
+    container.innerHTML = `<p class="empty">${message}</p>${toggle}`;
     return;
   }
 
@@ -120,7 +145,25 @@ export function renderTowerList(
       ? `<button type="button" class="list-more" data-more>Mostra altri ${hidden}</button>`
       : expanded && towers.length > INITIAL_VISIBLE + 1
         ? `<button type="button" class="list-more" data-more>Mostra meno</button>`
-        : '');
+        : '') +
+    toggle;
+}
+
+/** Nota sul filtro di visibilità: quanti impianti sono nascosti e il pulsante per vederli. */
+function obstructedNoteHtml({ hiddenObstructed, showObstructed, allObstructed }) {
+  if (allObstructed) {
+    return `<p class="list-hidden-note">Nessun impianto ha la visuale libera: li mostro tutti, con l'ostacolo indicato.</p>`;
+  }
+  if (showObstructed) {
+    return `<p class="list-hidden-note">Sono inclusi anche gli impianti con visuale ostacolata.
+      <button type="button" class="btn-ghost" data-toggle-obstructed>Nascondili</button></p>`;
+  }
+  if (hiddenObstructed > 0) {
+    return `<p class="list-hidden-note">${hiddenObstructed === 1 ? '1 impianto nascosto' : `${hiddenObstructed} impianti nascosti`}
+      perché con un ostacolo sul percorso.
+      <button type="button" class="btn-ghost" data-toggle-obstructed>Mostra</button></p>`;
+  }
+  return '';
 }
 
 /* ---------- Scelta dell'ordinamento e nota sullo stato del calcolo ---------- */
@@ -133,8 +176,8 @@ function rankingNote({ ranking, sortMode, pending }) {
   if (!ranking?.visibilityComputed) return '';
   const base =
     sortMode === 'visibility'
-      ? 'Prima la visuale migliore, a parità il più vicino.'
-      : 'Ordinati per distanza; la visuale è indicata su ogni impianto.';
+      ? 'Entro 50 km e senza ostacoli sul percorso: prima la visuale migliore, a parità il più vicino.'
+      : 'Entro 50 km e senza ostacoli sul percorso, ordinati per distanza.';
   return ranking.simulated ? `${base} Terreno simulato: valori dimostrativi.` : base;
 }
 

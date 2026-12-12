@@ -1,5 +1,7 @@
 import { CONFIG } from './config.js';
-import { fetchLineOfSight, fetchMeta, fetchNearby } from './api.js';
+import { ensureRegions, fetchLineOfSight, fetchMeta, fetchNearby, hasRegionFailed, isRegionLoaded } from './api.js';
+import { REGIONS_BY_ID, nearestRegion, regionCenter, regionsNear, regionsToLoad } from './core/regions.js';
+import { searchCities } from './services/geocoding.js';
 import { smoothAngle } from './core/heading.js';
 import { shouldAcceptFix } from './core/gpsFilter.js';
 import { geolocationPermission, watchGeolocationPermission, watchHighAccuracyGPS } from './services/gps.js';
@@ -11,6 +13,7 @@ import { renderAdvice } from './ui/advice.js';
 import { renderCompass, setCompassButtonVisible, setCompassNote, updateCompass } from './ui/compass.js';
 import { updateGpsBadge } from './ui/gpsBadge.js';
 import { renderLocationGate } from './ui/locationGate.js';
+import { hideCityPicker, renderCityBar, setCityBusy, setCityResults, setCityStatus, showCityPicker } from './ui/cityPicker.js';
 import { renderTowerList } from './ui/towerList.js';
 import { renderChannels } from './ui/channels.js';
 import { openSensors, parseCoordinates, renderSensors, updateSensors } from './ui/sensors.js';
@@ -28,6 +31,10 @@ const store = createStore({
   ranking: null,
   rankingPending: false,
   userPicked: false,
+  // dati per regione: la città scelta decide quali file si scaricano
+  city: null, // { name, province, region, regionId, lat, lon, fromRegion? }
+  regionsStatus: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
+  showObstructed: false, // ultimo filtro: di default gli impianti con visuale ostacolata sono nascosti
   // sensori
   positionSource: 'gps', // 'gps' | 'manual' | 'url'
   headingSource: 'none', // 'none' | 'ios' | 'assoluto' | 'manual'
@@ -43,9 +50,30 @@ let mapUI = null;
 
 const selectedTower = (s) => s.towers.find((t) => t.id === s.selectedId) ?? null;
 
+/**
+ * Ultimo filtro: dagli impianti già entro il raggio si tolgono quelli con un ostacolo sul percorso (calcolo di visibilità).
+ * Se la visuale non è stata calcolata (altimetria non raggiungibile) non si filtra nulla; se tutti sono ostacolati si mostrano
+ * comunque, perché un elenco vuoto non aiuta. `hidden` = quanti ne restano fuori.
+ */
+function filterByVisibility(towers, ranking, showObstructed) {
+  if (showObstructed || !ranking?.visibilityComputed) return { list: towers, hidden: 0, allObstructed: false };
+  const open = towers.filter((t) => t.visibility?.status !== 'obstructed');
+  if (open.length === 0 && towers.length > 0) return { list: towers, hidden: 0, allObstructed: true };
+  return { list: open, hidden: towers.length - open.length, allObstructed: false };
+}
+
+let viewCache = { towers: null, ranking: null, show: null, view: null };
+/** Elenco da mostrare (stessa identità finché non cambiano i dati: serve al confronto dei render). */
+function listFor(s) {
+  if (viewCache.towers === s.towers && viewCache.ranking === s.ranking && viewCache.show === s.showObstructed) return viewCache.view;
+  const view = filterByVisibility(s.towers, s.ranking, s.showObstructed);
+  viewCache = { towers: s.towers, ranking: s.ranking, show: s.showObstructed, view };
+  return view;
+}
+
 /* ---------- Avvisi (banner) ---------- */
 
-const notices = { data: [], error: null };
+const notices = { data: [], regions: [], error: null };
 
 let noticesKey = '';
 
@@ -54,6 +82,7 @@ function renderNotices() {
   const el = $('data-banner');
   const items = [
     ...notices.data.map((text) => ({ text, level: 'info' })),
+    ...notices.regions.map((text) => ({ text, level: 'warn' })),
     ...(notices.error ? [{ text: notices.error, level: 'error' }] : [])
   ];
 
@@ -98,8 +127,9 @@ function applyNearby(data, pending) {
 
   // Finché l'utente non sceglie a mano, resta selezionato il primo dell'elenco ordinato.
   const { selectedId, userPicked } = store.get();
+  const visible = filterByVisibility(data.towers, data.ranking, store.get().showObstructed).list;
   const keepPicked = userPicked && data.towers.some((t) => t.id === selectedId);
-  const keep = keepPicked ? selectedId : data.towers[0]?.id ?? null;
+  const keep = keepPicked ? selectedId : visible[0]?.id ?? null;
 
   store.set({ towers: data.towers, radiusKm: data.radiusKm, ranking: data.ranking, rankingPending: pending, selectedId: keep });
 }
@@ -110,8 +140,9 @@ function applyNearby(data, pending) {
  * `onlyRanking` salta la fase 1 (cambio di ordinamento: l'elenco c'è già).
  */
 async function recompute({ onlyRanking = false } = {}) {
-  const { userPos } = store.get();
+  const { userPos, regionsStatus } = store.get();
   if (!userPos) return;
+  if (regionsStatus !== 'ready') return; // gli impianti non sono ancora caricati: si riparte a caricamento finito
 
   nearbyAbort?.abort();
   const controller = new AbortController();
@@ -119,6 +150,7 @@ async function recompute({ onlyRanking = false } = {}) {
   const { signal } = controller;
 
   try {
+    await ensureRegionsForPosition(userPos, signal);
     if (onlyRanking) {
       store.set({ rankingPending: true });
     } else {
@@ -148,6 +180,22 @@ function setSortMode(mode) {
   if (mode === store.get().sortMode) return;
   store.set({ sortMode: mode, userPicked: false });
   recompute({ onlyRanking: true });
+}
+
+function toggleObstructed() {
+  const s = store.get();
+  const show = !s.showObstructed;
+  const patch = { showObstructed: show };
+  if (!show) {
+    // Se l'impianto scelto sta per sparire dall'elenco, si torna al primo con visuale non ostacolata.
+    const selected = selectedTower(s);
+    if (selected?.visibility?.status === 'obstructed') {
+      patch.userPicked = false;
+      patch.selectedId = filterByVisibility(s.towers, s.ranking, false).list[0]?.id ?? s.selectedId;
+    }
+  }
+  store.set(patch);
+  requestLineOfSight();
 }
 
 function selectTower(idText) {
@@ -214,21 +262,30 @@ function bindRendering() {
     if (sensorsKey !== prev.sensorsKey || s.heading !== prev.heading) refreshSensors();
 
     const hasPosition = Boolean(s.userPos);
+    const view = listFor(s);
+    const waitingFor = !s.city ? 'city' : s.regionsStatus === 'loading' ? 'data' : s.regionsStatus === 'error' ? 'city' : null;
 
     if (
-      s.towers !== prev.towers ||
+      view !== prev.view ||
       s.selectedId !== prev.selectedId ||
       s.radiusKm !== prev.radiusKm ||
       s.rankingPending !== prev.rankingPending ||
-      s.sortMode !== prev.sortMode
+      s.sortMode !== prev.sortMode ||
+      waitingFor !== prev.waitingFor ||
+      hasPosition !== prev.hasPosition
     ) {
-      renderTowerList(s.towers, s.selectedId, selectTower, {
+      renderTowerList(view.list, s.selectedId, selectTower, {
         radiusKm: s.radiusKm,
         hasPosition,
         ranking: s.ranking,
         sortMode: s.sortMode,
         pending: s.rankingPending,
-        onSortChange: setSortMode
+        onSortChange: setSortMode,
+        waitingFor,
+        hiddenObstructed: view.hidden,
+        showObstructed: s.showObstructed,
+        allObstructed: view.allObstructed,
+        onToggleObstructed: toggleObstructed
       });
     }
 
@@ -239,9 +296,9 @@ function bindRendering() {
     if (tower !== prev.tower) renderChannels(tower);
 
     // La mappa mostra sempre la tua posizione e tutti gli impianti compatibili, anche prima di sceglierne uno.
-    if (s.userPos && (tower !== prev.tower || s.userPos !== prev.userPos || s.towers !== prev.towers)) {
+    if (s.userPos && (tower !== prev.tower || s.userPos !== prev.userPos || view !== prev.view)) {
       const fit = !prev.userPos || Boolean(tower && prev.tower?.id !== tower.id);
-      mapUI.update(s.userPos, tower, { fit, towers: s.towers, onSelect: selectTower });
+      mapUI.update(s.userPos, tower, { fit, towers: view.list, onSelect: selectTower });
     }
 
     if (tower?.azimuth !== prev.tower?.azimuth || s.heading !== prev.heading) {
@@ -255,6 +312,9 @@ function bindRendering() {
     prev = {
       gps: s.gps,
       towers: s.towers,
+      view,
+      waitingFor,
+      hasPosition,
       radiusKm: s.radiusKm,
       selectedId: s.selectedId,
       tower,
@@ -494,32 +554,170 @@ function simulatedFromUrl() {
   };
 }
 
-async function loadMeta() {
+let elevationNoticeShown = false;
+
+/** Piè di pagina con le regioni caricate e gli avvisi sullo stato dei dati. */
+async function renderDataInfo() {
   try {
     const meta = await fetchMeta();
-    const source = meta.dataset?.source;
-    const label = !source || source === 'demo' ? 'dimostrativi, non verificati' : source;
-    const parts = [];
-    if (Number.isFinite(meta.towerCount)) parts.push(`${meta.towerCount.toLocaleString('it-IT')} impianti`);
-    const generated = meta.dataset?.generatedAt ? new Date(meta.dataset.generatedAt) : null;
-    if (generated && !Number.isNaN(generated.getTime())) parts.push(`file del ${generated.toLocaleDateString('it-IT')}`);
-    if (meta.droppedCount > 0) parts.push(`${meta.droppedCount.toLocaleString('it-IT')} righe scartate perché non valide`);
-    $('data-source').textContent = parts.length ? `${label} (${parts.join(', ')})` : label;
-    if (meta.dataset?.source === 'demo') {
-      notices.data.push(
-        'Dataset dimostrativo (pochi impianti, valori non verificati): sostituisci data/ripetitori-italia.json con il dataset reale.'
-      );
+    const regions = meta.regions ?? [];
+    const source = meta.dataset?.source ?? 'AGCOM - Catasto nazionale delle frequenze';
+    if (regions.length === 0) {
+      $('data-source').textContent = 'nessuna regione ancora caricata';
+    } else {
+      const parts = regions.map((r) => `${r.name} ${r.count.toLocaleString('it-IT')}`);
+      const dates = regions.map((r) => (r.generatedAt ? new Date(r.generatedAt) : null)).filter((d) => d && !Number.isNaN(d.getTime()));
+      const newest = dates.length ? new Date(Math.max(...dates)) : null;
+      const extra = [];
+      if (newest) extra.push(`dati del ${newest.toLocaleDateString('it-IT')}`);
+      if (meta.droppedCount > 0) extra.push(`${meta.droppedCount.toLocaleString('it-IT')} righe scartate perché non valide`);
+      $('data-source').textContent = `${source} (${parts.join(', ')} impianti${extra.length ? `; ${extra.join('; ')}` : ''})`;
     }
-    if (meta.elevation?.simulated) {
+    if (meta.elevation?.simulated && !elevationNoticeShown) {
+      elevationNoticeShown = true;
       notices.data.push(
         'Altimetria simulata: la verifica della visuale libera usa un terreno finto. Rimuovi ?terrain=simulated dall\'indirizzo per usare le quote reali.'
       );
     }
   } catch (err) {
     console.error(err);
-    notices.error = `Impossibile caricare i dati: ${err.message}`;
+    notices.error = `Impossibile leggere i dati: ${err.message}`;
   }
   renderNotices();
+}
+
+/** Regioni non caricate (file mancante o illeggibile) fra quelle richieste: avviso, perché mancherebbero impianti. */
+function updateRegionNotices(requestedIds) {
+  const problems = requestedIds
+    .filter((id) => !isRegionLoaded(id))
+    .map((id) => `${REGIONS_BY_ID.get(id)?.name ?? id}`);
+  notices.regions = problems.length
+    ? [`Dati non disponibili per: ${problems.join(', ')}. Gli impianti di ${problems.length === 1 ? 'quella regione' : 'quelle regioni'} non sono inclusi.`]
+    : [];
+}
+
+/** Se la posizione è vicina a regioni non ancora caricate (es. ci si è spostati lontano dalla città scelta), le scarica. */
+async function ensureRegionsForPosition(pos, signal) {
+  const wanted = regionsNear(pos.lat, pos.lon, CONFIG.calc.maxTowerDistanceKm);
+  const toLoad = wanted.filter((id) => !isRegionLoaded(id) && !hasRegionFailed(id));
+  if (toLoad.length === 0) return;
+  await ensureRegions(toLoad, { signal });
+  updateRegionNotices([...new Set([...(store.get().city ? regionsToLoad(store.get().city.regionId, store.get().city, CONFIG.calc.maxTowerDistanceKm) : []), ...wanted])]);
+  await renderDataInfo();
+}
+
+/* ---------- Città di riferimento: decide quali file regionali si scaricano ---------- */
+
+const CITY_KEY = 'dtt.city';
+let citySearchAbort = null;
+let cityResults = [];
+
+function readSavedCity() {
+  try {
+    const city = JSON.parse(localStorage.getItem(CITY_KEY) ?? 'null');
+    if (city && REGIONS_BY_ID.has(city.regionId) && Number.isFinite(city.lat) && Number.isFinite(city.lon)) return city;
+  } catch {
+    /* archiviazione non disponibile o contenuto non valido: si chiede di nuovo la città */
+  }
+  return null;
+}
+
+function saveCity(city) {
+  try {
+    localStorage.setItem(CITY_KEY, JSON.stringify(city));
+  } catch {
+    /* modalità privata: la città va reinserita al prossimo avvio */
+  }
+}
+
+const cityHandlers = { onSearch: searchCity, onPick: pickCity, onPickRegion: pickRegion };
+
+function openCityPicker() {
+  renderCityBar(null);
+  setCityResults([]);
+  setCityStatus('');
+  showCityPicker(cityHandlers);
+}
+
+async function searchCity(text) {
+  const query = String(text ?? '').trim();
+  if (query.length < 2) {
+    setCityStatus('Scrivi almeno due lettere del comune.', 'error');
+    return;
+  }
+  citySearchAbort?.abort();
+  const controller = new AbortController();
+  citySearchAbort = controller;
+  setCityBusy(true);
+  setCityResults([]);
+  setCityStatus('Cerco il comune…', 'busy');
+  try {
+    cityResults = await searchCities(query, { signal: controller.signal });
+    setCityBusy(false);
+    if (cityResults.length === 0) {
+      setCityStatus(`Nessun comune trovato per "${query}". Controlla il nome oppure scegli la regione qui sotto.`, 'error');
+    } else if (cityResults.length === 1) {
+      pickCity(0);
+    } else {
+      setCityStatus('Tocca il tuo comune.');
+      setCityResults(cityResults);
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    setCityBusy(false);
+    setCityStatus(`Ricerca non riuscita (${err.message}). Puoi scegliere la regione dall'elenco qui sotto.`, 'error');
+  }
+}
+
+function pickCity(index) {
+  const found = cityResults[index];
+  if (!found) return;
+  loadCity({ name: found.name, province: found.province, region: found.region, regionId: found.regionId, lat: found.lat, lon: found.lon });
+}
+
+function pickRegion(regionId) {
+  const region = REGIONS_BY_ID.get(regionId);
+  if (!region) return;
+  const { lat, lon } = regionCenter(region);
+  loadCity({ name: region.name, province: null, region: region.name, regionId, lat, lon, fromRegion: true });
+}
+
+/** Scarica la regione della città e le confinanti abbastanza vicine, poi calcola gli impianti. */
+async function loadCity(city, { silent = false } = {}) {
+  const ids = regionsToLoad(city.regionId, city, CONFIG.calc.maxTowerDistanceKm);
+  const names = ids.map((id) => REGIONS_BY_ID.get(id).name);
+
+  store.set({ city, regionsStatus: 'loading' });
+  if (!silent) {
+    setCityBusy(true);
+    setCityResults([]);
+    setCityStatus(`Carico gli impianti: ${names.join(', ')}…`, 'busy');
+  }
+
+  await ensureRegions(ids);
+
+  if (!isRegionLoaded(city.regionId)) {
+    store.set({ regionsStatus: 'error' });
+    showCityPicker(cityHandlers, { focus: false });
+    setCityBusy(false);
+    setCityStatus(
+      `Non riesco a caricare i dati di ${REGIONS_BY_ID.get(city.regionId).name}. Controlla la connessione o che il file sia nella cartella data del sito.`,
+      'error'
+    );
+    updateRegionNotices(ids);
+    renderNotices();
+    return;
+  }
+
+  saveCity(city);
+  updateRegionNotices(ids);
+  store.set({ regionsStatus: 'ready', userPicked: false });
+  setCityBusy(false);
+  setCityStatus('');
+  hideCityPicker();
+  renderCityBar(city, openCityPicker);
+  await renderDataInfo();
+  recompute();
 }
 
 let stopGps = null;
@@ -571,7 +769,6 @@ export async function startApp() {
 
   // La richiesta del GPS parte subito, senza aspettare il download dei dati degli impianti.
   startLocation();
-  const metaLoaded = loadMeta();
 
   const simulated = simulatedFromUrl();
   if (simulated.heading !== null) setSimulatedHeading(simulated.heading);
@@ -579,5 +776,14 @@ export async function startApp() {
     setManualPosition(simulated.position.lat, simulated.position.lon, 'url');
   }
 
-  await metaLoaded;
+  // La città di riferimento si chiede una volta e si ricorda. Con una posizione simulata nell'indirizzo (prove) non serve.
+  const saved = readSavedCity();
+  if (saved) {
+    await loadCity(saved, { silent: true });
+  } else if (simulated.position) {
+    const region = nearestRegion(simulated.position.lat, simulated.position.lon);
+    await loadCity({ name: region.name, province: null, region: region.name, regionId: region.id, lat: simulated.position.lat, lon: simulated.position.lon, fromRegion: true }, { silent: true });
+  } else {
+    openCityPicker();
+  }
 }

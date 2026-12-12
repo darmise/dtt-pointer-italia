@@ -44,7 +44,7 @@ export class PointerService {
   constructor(dataset, elevation) {
     this.dataset = dataset;
     this.elevation = elevation;
-    this.byId = new Map(dataset.towers.map((t) => [String(t.id), t]));
+    this.byId = null; // solo per dataset statici; i dataset per regione hanno find()
     this.cache = new Map(); // LRU: l'ordine di inserimento è quello di uso
   }
 
@@ -53,6 +53,7 @@ export class PointerService {
       dataset: this.dataset.meta,
       towerCount: this.dataset.towers.length,
       droppedCount: this.dataset.dropped ?? 0,
+      regions: this.dataset.meta?.regions ?? [],
       elevation: { provider: this.elevation.name, simulated: this.elevation.simulated }
     };
   }
@@ -104,8 +105,14 @@ export class PointerService {
     return { radiusKm: maxKm, ranking, towers };
   }
 
+  findTower(id) {
+    if (typeof this.dataset.find === 'function') return this.dataset.find(id);
+    this.byId ??= new Map(this.dataset.towers.map((t) => [String(t.id), t]));
+    return this.byId.get(String(id));
+  }
+
   async lineOfSight(lat, lon, towerId, { signal } = {}) {
-    const tower = this.byId.get(String(towerId));
+    const tower = this.findTower(towerId);
     if (!tower) throw new NotFoundError(`Ripetitore ${JSON.stringify(towerId)} non trovato`);
     const results = await this.lineOfSightMany([tower], lat, lon, signal);
     return results.get(String(tower.id));

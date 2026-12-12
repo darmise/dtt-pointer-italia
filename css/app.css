@@ -589,3 +589,39 @@ ul { list-style: none; }
 }
 .sm-other { fill: var(--muted); opacity: 0.75; stroke: var(--surface); stroke-width: 1; }
 .gate-live { margin: 0.5rem 0 0; font: 650 1rem var(--font); font-variant-numeric: tabular-nums; }
+
+/* Scelta della città e barra della zona */
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.city-form { display: flex; gap: 0.5rem; margin-top: 0.875rem; }
+.city-input, .city-select {
+  min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.75rem; border-radius: 0.875rem;
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: 500 1rem var(--font);
+}
+.city-input { flex: 1; }
+.city-input:focus-visible, .city-select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.city-submit { width: auto; margin-top: 0; flex: none; padding-inline: 1.25rem; }
+.city-status { margin: 0.625rem 0 0; min-height: 1.25rem; font-size: 0.875rem; color: var(--muted); }
+.city-status[data-kind="error"] { color: var(--bad); font-weight: 600; }
+.city-status[data-kind="busy"]::before { content: ""; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.5rem; border-radius: 50%; border: 2px solid var(--accent); border-right-color: transparent; vertical-align: -1px; animation: city-spin 0.8s linear infinite; }
+@keyframes city-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .city-status[data-kind="busy"]::before { animation: none; } }
+.city-results { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.375rem; }
+.city-results[hidden] { display: none; }
+.city-result {
+  display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line); border-radius: 0.875rem; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.city-result:hover, .city-result:focus-visible { border-color: var(--accent); }
+.city-result b { font-weight: 700; }
+.city-result span { font-size: 0.8125rem; color: var(--muted); }
+.city-region { margin-top: 1rem; padding-top: 0.875rem; border-top: 1px solid var(--line); }
+.city-region label { display: block; margin-bottom: 0.375rem; font-size: 0.875rem; color: var(--muted); }
+.city-region-row { display: flex; gap: 0.5rem; }
+.city-select { flex: 1; }
+.city-region-go { flex: none; min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 0.875rem; font: 600 0.9375rem var(--font); cursor: pointer; }
+.city-bar { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.75rem; font-size: 0.9375rem; }
+.city-bar[hidden] { display: none; }
+.city-bar-label { color: var(--muted); }
+.city-change { margin-left: auto; min-height: 2.25rem; padding: 0.25rem 0.875rem; border-radius: 0.75rem; font: 600 0.875rem var(--font); cursor: pointer; }
+.list-hidden-note { margin: 0.5rem 0 0; padding: 0.625rem 0.75rem; border-radius: 0.875rem; background: var(--surface); border: 1px dashed var(--line-strong); font-size: 0.875rem; color: var(--muted); display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.list-hidden-note button { margin-left: auto; min-height: 2.25rem; padding: 0.25rem 0.875rem; border-radius: 0.75rem; font: 600 0.875rem var(--font); cursor: pointer; }
