@@ -3,11 +3,12 @@
 import { CONFIG } from '../config.js';
 import { analyzeLineOfSight, buildSamplePoints } from '../core/los.js';
 import { rankTowers, rankedToApi } from '../core/towers.js';
+import { signalBars } from '../core/radio.js';
 import { ElevationError } from './elevation.js';
 
 const C = CONFIG.calc;
 
-export const SORT_MODES = ['visibility', 'distance'];
+export const SORT_MODES = ['signal', 'distance'];
 
 // Ordine di preferenza della visuale: libera, al limite, non valutabile, ostacolata.
 const VISIBILITY_ORDER = { clear: 0, marginal: 1, unknown: 2, obstructed: 3 };
@@ -27,17 +28,20 @@ const visibilitySummary = (los) => ({
   obstacleDistanceKm: los.obstacleDistanceKm
 });
 
-/** Prima la visuale migliore, a parità la distanza minore. */
-export function visibilitySortKey(apiTower) {
+/**
+ * Ordine dell'elenco: 1) più tacche di segnale (la potenza stimata), 2) visuale migliore, 3) distanza minore.
+ * Finché la visuale non è calcolata conta solo il segnale e poi la distanza.
+ */
+export function signalSortKey(apiTower) {
   const v = apiTower.visibility;
   const group = v ? VISIBILITY_ORDER[v.status] ?? NOT_EVALUATED : NOT_EVALUATED;
-  return [group, apiTower.distanceKm];
+  return [-signalBars(apiTower.score), group, apiTower.distanceKm];
 }
 
-export const compareByVisibility = (a, b) => {
-  const [ga, da] = visibilitySortKey(a);
-  const [gb, db] = visibilitySortKey(b);
-  return ga - gb || da - db;
+export const compareBySignal = (a, b) => {
+  const [ba, ga, da] = signalSortKey(a);
+  const [bb, gb, db] = signalSortKey(b);
+  return ba - bb || ga - gb || da - db;
 };
 
 export class PointerService {
@@ -61,15 +65,19 @@ export class PointerService {
   /**
    * Impianti entro il raggio. Senza `visibility` l'ordine è per distanza (risposta immediata).
    * Con `visibility` si calcola la visuale libera verso i più vicini (una sola richiesta altimetrica)
-   * e, con sort 'visibility', l'elenco è ordinato per visuale migliore e poi per vicinanza.
+   * e, con sort 'signal', l'elenco è ordinato per tacche di segnale, poi visuale migliore, poi vicinanza.
    * Se l'altimetria non è raggiungibile l'ordine resta per distanza.
    */
-  async nearby(lat, lon, { maxKm = C.maxTowerDistanceKm, visibility = false, sort = 'visibility', signal } = {}) {
-    const ranked = rankTowers(lat, lon, this.dataset.towers, maxKm);
+  async nearby(lat, lon, { maxKm = C.maxTowerDistanceKm, minBars = 1, visibility = false, sort = 'signal', signal } = {}) {
+    // Filtri in ordine: distanza massima, tacche minime di segnale (qui sotto), poi la visuale (calcolata dopo, sui rimasti).
+    const inRadius = rankTowers(lat, lon, this.dataset.towers, maxKm);
+    const ranked = minBars > 1 ? inRadius.filter((r) => signalBars(r.score) >= minBars) : inRadius;
+    const belowMinBars = inRadius.length - ranked.length;
     const towers = ranked.map(rankedToApi);
+    if (sort === 'signal') towers.sort(compareBySignal); // prima del calcolo della visuale: segnale, poi distanza
 
     const ranking = {
-      mode: 'distance',
+      mode: sort === 'signal' ? 'signal' : 'distance',
       visibilityComputed: false,
       simulated: this.elevation.simulated,
       evaluated: 0,
@@ -77,7 +85,9 @@ export class PointerService {
     };
 
     if (visibility && ranked.length) {
-      const subset = ranked.slice(0, C.maxVisibilityTowers).map((r) => r.tower);
+      // La visuale si calcola per i migliori candidati secondo l'ordine scelto (segnale, poi distanza).
+      const order = new Map(towers.map((t, i) => [String(t.id), i]));
+      const subset = [...ranked].sort((a, b) => order.get(String(a.tower.id)) - order.get(String(b.tower.id))).slice(0, C.maxVisibilityTowers).map((r) => r.tower);
       try {
         const results = await this.lineOfSightMany(subset, lat, lon, signal);
         for (const t of towers) {
@@ -86,10 +96,7 @@ export class PointerService {
         }
         ranking.visibilityComputed = true;
         ranking.evaluated = results.size;
-        if (sort === 'visibility') {
-          towers.sort(compareByVisibility);
-          ranking.mode = 'visibility';
-        }
+        if (sort === 'signal') towers.sort(compareBySignal);
       } catch (err) {
         if (err?.name === 'AbortError') throw err;
         if (!(err instanceof ElevationError)) throw err;
@@ -102,7 +109,7 @@ export class PointerService {
       t.rank = i + 1;
     });
 
-    return { radiusKm: maxKm, ranking, towers };
+    return { radiusKm: maxKm, minBars, belowMinBars, ranking, towers };
   }
 
   findTower(id) {

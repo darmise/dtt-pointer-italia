@@ -75,28 +75,35 @@ export function renderTowerList(
     radiusKm = null,
     hasPosition = false,
     ranking = null,
-    sortMode = 'visibility',
+    sortMode = 'signal',
     pending = false,
     onSortChange = null,
     waitingFor = null, // 'city' | 'data' | null: cosa manca prima di poter mostrare gli impianti
     hiddenObstructed = 0, // impianti entro il raggio nascosti perché con visuale ostacolata
     showObstructed = false,
     allObstructed = false, // tutti ostacolati: si mostrano comunque
-    onToggleObstructed = null
+    onToggleObstructed = null,
+    minBars = 1, // tacche minime scelte dall'utente
+    belowMinBars = 0, // impianti entro il raggio nascosti perché con meno tacche
+    onLowerMinBars = null
   } = {}
 ) {
   lastArgs = {
     towers, selectedId, onSelect, radiusKm, hasPosition, ranking, sortMode, pending, onSortChange,
-    waitingFor, hiddenObstructed, showObstructed, allObstructed, onToggleObstructed
+    waitingFor, hiddenObstructed, showObstructed, allObstructed, onToggleObstructed, minBars, belowMinBars, onLowerMinBars
   };
   const container = $('towers-list');
   $('towers-title').textContent = radiusKm ? `Impianti entro ${radiusKm} km` : 'Impianti vicini';
   $('tower-count').textContent = towers.length === 1 ? '1 impianto' : `${towers.length} impianti`;
 
-  renderSortControls({ ranking, sortMode, pending, hasTowers: towers.length > 0, onSortChange });
+  renderSortControls({ ranking, sortMode, pending, hasTowers: towers.length > 0, onSortChange, radiusKm });
 
   if (!bound) {
     container.addEventListener('click', (event) => {
+      if (event.target.closest('[data-lower-bars]')) {
+        lastArgs.onLowerMinBars?.();
+        return;
+      }
       if (event.target.closest('[data-toggle-obstructed]')) {
         lastArgs.onToggleObstructed?.();
         return;
@@ -113,7 +120,7 @@ export function renderTowerList(
     bound = true;
   }
 
-  const toggle = obstructedNoteHtml({ hiddenObstructed, showObstructed, allObstructed });
+  const toggle = barsNoteHtml({ minBars, belowMinBars }) + obstructedNoteHtml({ hiddenObstructed, showObstructed, allObstructed });
 
   if (towers.length === 0) {
     const message =
@@ -122,7 +129,9 @@ export function renderTowerList(
         : waitingFor === 'data'
           ? 'Carico gli impianti della tua zona…'
           : hasPosition
-            ? `Nessun impianto entro ${radiusKm ?? 50} km dalla tua posizione.`
+            ? belowMinBars > 0
+              ? `Nessun impianto entro ${radiusKm ?? 50} km con almeno ${minBars} tacche.`
+              : `Nessun impianto entro ${radiusKm ?? 50} km dalla tua posizione.`
             : 'Gli impianti compariranno quando il GPS avrà una posizione precisa.';
     container.innerHTML = `<p class="empty">${message}</p>${toggle}`;
     return;
@@ -134,10 +143,10 @@ export function renderTowerList(
   const visible = showAll ? towers : towers.slice(0, INITIAL_VISIBLE);
   const hidden = towers.length - visible.length;
 
-  // "Consigliato": il primo dell'elenco ordinato per visuale, solo se la visuale non è ostacolata.
+  // "Consigliato": il primo dell'elenco ordinato per segnale e visuale, solo se la visuale non è ostacolata.
   const first = towers[0];
   const recommendedId =
-    ranking?.mode === 'visibility' && first && ['clear', 'marginal'].includes(first.visibility?.status) ? first.id : null;
+    ranking?.mode === 'signal' && first && ['clear', 'marginal'].includes(first.visibility?.status) ? first.id : null;
 
   container.innerHTML =
     visible.map((t) => itemHtml(t, selectedId, recommendedId)).join('') +
@@ -147,6 +156,14 @@ export function renderTowerList(
         ? `<button type="button" class="list-more" data-more>Mostra meno</button>`
         : '') +
     toggle;
+}
+
+/** Nota sul filtro del segnale: quanti impianti entro il raggio hanno meno tacche del minimo scelto. */
+function barsNoteHtml({ minBars, belowMinBars }) {
+  if (!(belowMinBars > 0) || minBars <= 1) return '';
+  const count = belowMinBars === 1 ? '1 impianto nascosto' : `${belowMinBars} impianti nascosti`;
+  return `<p class="list-hidden-note">${count} perché con meno di ${minBars} tacche di segnale.
+    <button type="button" class="btn-ghost" data-lower-bars>Mostra tutti</button></p>`;
 }
 
 /** Nota sul filtro di visibilità: quanti impianti sono nascosti e il pulsante per vederli. */
@@ -170,23 +187,26 @@ function obstructedNoteHtml({ hiddenObstructed, showObstructed, allObstructed })
 
 let sortBound = false;
 
-function rankingNote({ ranking, sortMode, pending }) {
+function rankingNote({ ranking, sortMode, pending, radiusKm }) {
+  const r = radiusKm ?? 50;
   if (pending) return 'Controllo la visuale libera verso ogni impianto…';
-  if (ranking?.error) return `Visuale non verificabile (${ranking.error}): ordino solo per vicinanza.`;
+  if (ranking?.error) {
+    return `Visuale non verificabile (${ranking.error}): ordino ${sortMode === 'signal' ? 'per segnale e distanza' : 'per distanza'}.`;
+  }
   if (!ranking?.visibilityComputed) return '';
   const base =
-    sortMode === 'visibility'
-      ? 'Entro 50 km e senza ostacoli sul percorso: prima la visuale migliore, a parità il più vicino.'
-      : 'Entro 50 km e senza ostacoli sul percorso, ordinati per distanza.';
+    sortMode === 'signal'
+      ? `Entro ${r} km, senza ostacoli sul percorso: prima il segnale più forte (le tacche), poi la visuale, a parità il più vicino.`
+      : `Entro ${r} km, senza ostacoli sul percorso, ordinati per distanza.`;
   return ranking.simulated ? `${base} Terreno simulato: valori dimostrativi.` : base;
 }
 
-function renderSortControls({ ranking, sortMode, pending, hasTowers, onSortChange }) {
+function renderSortControls({ ranking, sortMode, pending, hasTowers, onSortChange, radiusKm }) {
   const box = $('sort-control');
   const note = $('ranking-note');
   box.classList.toggle('hidden', !hasTowers);
   note.classList.toggle('hidden', !hasTowers);
-  note.textContent = rankingNote({ ranking, sortMode, pending });
+  note.textContent = rankingNote({ ranking, sortMode, pending, radiusKm });
   note.classList.toggle('is-pending', Boolean(pending));
 
   for (const button of box.querySelectorAll('[data-sort]')) {

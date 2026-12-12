@@ -47,12 +47,12 @@ export async function fetchMeta() {
 
 /**
  * Impianti entro il raggio fra quelli caricati. `visibility: false` = risposta immediata, ordinata per distanza;
- * `visibility: true` aggiunge la verifica della visuale libera e, con sort 'visibility',
- * ordina per visuale migliore e poi per vicinanza.
+ * `visibility: true` aggiunge la verifica della visuale libera e, con sort 'signal', ordina per tacche di segnale,
+ * poi per visuale migliore e poi per vicinanza. `maxKm`: distanza massima scelta dall'utente; `minBars`: tacche minime di segnale.
  */
-export async function fetchNearby(lat, lon, { visibility = false, sort = 'visibility', signal } = {}) {
+export async function fetchNearby(lat, lon, { visibility = false, sort = 'signal', maxKm, minBars, signal } = {}) {
   if (!SORT_MODES.includes(sort)) throw new ApiError(400, `Ordinamento non valido: ${sort}`);
-  return service.nearby(lat, lon, { visibility, sort, signal });
+  return service.nearby(lat, lon, { visibility, sort, signal, ...(maxKm ? { maxKm } : {}), ...(minBars ? { minBars } : {}) });
 }
 
 export async function fetchLineOfSight(lat, lon, towerId, { signal } = {}) {

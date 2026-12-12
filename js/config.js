@@ -25,7 +25,9 @@ export const CONFIG = {
   // Parametri di calcolo (erano nel backend Python)
   calc: {
     freqMhz: 600, // centro banda UHF DTT (470-694 MHz)
-    maxTowerDistanceKm: 50, // tutti gli impianti entro questo raggio, di qualunque regione
+    maxTowerDistanceKm: 50, // distanza massima predefinita: l'utente la sceglie (vedi distanceOptionsKm)
+    distanceOptionsKm: [10, 20, 30, 40, 50, 60, 80, 100],
+    minBarsOptions: [1, 2, 3, 4], // tacche minime per comparire nell'elenco (1 = tutti)
     maxVisibilityTowers: 30, // impianti più vicini di cui si calcola la visuale per ordinare l'elenco
     rxAntennaHeightM: 8,
     defaultTxAntennaHeightM: 40,

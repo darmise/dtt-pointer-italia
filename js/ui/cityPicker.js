@@ -19,6 +19,14 @@ function build(handlers) {
     </form>
     <p id="city-status" class="city-status" role="status" aria-live="polite"></p>
     <ul id="city-results" class="city-results" hidden></ul>
+    <label class="radius-row radius-picker" for="city-radius">
+      <span>Distanza massima dall'impianto</span>
+      <select id="city-radius" class="city-select radius-select"></select>
+    </label>
+    <label class="radius-row radius-picker" for="city-bars">
+      <span>Segnale minimo</span>
+      <select id="city-bars" class="city-select radius-select"></select>
+    </label>
     <div class="city-region">
       <label for="city-region-select">Oppure scegli direttamente la regione</label>
       <div class="city-region-row">
@@ -38,6 +46,12 @@ function build(handlers) {
   refs.select = root.querySelector('#city-region-select');
   refs.submit = root.querySelector('.city-submit');
   refs.go = root.querySelector('#city-region-go');
+  refs.radius = root.querySelector('#city-radius');
+  refs.bars = root.querySelector('#city-bars');
+  fillBarsOptions(refs.bars, handlers.barsOptions ?? [1], handlers.minBars ?? 1);
+  refs.bars.addEventListener('change', () => handlers.onMinBars?.(Number(refs.bars.value)));
+  fillRadiusOptions(refs.radius, handlers.radiusOptions ?? [50], handlers.radius ?? 50);
+  refs.radius.addEventListener('change', () => handlers.onRadius?.(Number(refs.radius.value)));
 
   refs.form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -73,10 +87,47 @@ export function hideCityPicker() {
 
 export const setCityStatus = setStatus;
 
+/** Riempie un <select> con le distanze scelte ("50 km") e seleziona quella attuale. */
+export function fillRadiusOptions(select, options, current) {
+  select.replaceChildren(
+    ...options.map((km) => {
+      const option = document.createElement('option');
+      option.value = String(km);
+      option.textContent = `${km} km`;
+      option.selected = km === current;
+      return option;
+    })
+  );
+}
+
+const BARS_LABEL = { 1: 'Qualsiasi', 2: '2 tacche o più', 3: '3 tacche o più', 4: '4 tacche' };
+
+/** Riempie un <select> con le tacche minime ("Qualsiasi", "2 tacche o più"...). */
+export function fillBarsOptions(select, options, current) {
+  select.replaceChildren(
+    ...options.map((n) => {
+      const option = document.createElement('option');
+      option.value = String(n);
+      option.textContent = BARS_LABEL[n] ?? `${n} tacche`;
+      option.selected = n === current;
+      return option;
+    })
+  );
+}
+
+export function setPickerMinBars(n) {
+  if (built && refs.bars) refs.bars.value = String(n);
+}
+
+/** Aggiorna il valore mostrato nella scheda se è già costruita. */
+export function setPickerRadius(km) {
+  if (built && refs.radius) refs.radius.value = String(km);
+}
+
 /** Blocca/sblocca i pulsanti mentre si cerca o si scaricano i dati. */
 export function setCityBusy(busy) {
   if (!built) return;
-  for (const el of [refs.submit, refs.go, refs.input, refs.select]) el.disabled = busy;
+  for (const el of [refs.submit, refs.go, refs.input, refs.select, refs.radius, refs.bars]) el.disabled = busy;
   refs.root.setAttribute('aria-busy', String(busy));
 }
 

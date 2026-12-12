@@ -8,6 +8,12 @@ export function pathLossDb(distanceKm, freqMhz, exponent = 3) {
   return 32.44 + 20 * Math.log10(freqMhz) + 10 * exponent * Math.log10(d);
 }
 
+/** Indice 0-100 -> 1..4 tacche (sono quelle mostrate nell'elenco e usate per ordinarlo). */
+export function signalBars(score) {
+  if (!Number.isFinite(score)) return 0;
+  return Math.max(1, Math.min(4, Math.ceil(score / 25)));
+}
+
 /** Indice 0..100: un margine di 40 dB sulla sensibilità vale 100. */
 export function estimateSignal(
   distanceKm,

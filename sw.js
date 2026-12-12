@@ -4,7 +4,7 @@
 //  - Leaflet (unpkg): cache prima. Le tile di OpenStreetMap NON si mettono in cache qui: ci pensa la cache HTTP del
 //    browser, nel rispetto delle condizioni d'uso (vietati precaricamento e uso offline).
 // Per invalidare tutte le cache dopo modifiche importanti, incrementare VERSION.
-const VERSION = 'v12';
+const VERSION = 'v14';
 const STATIC_CACHE = `dtt-static-${VERSION}`;
 const DATA_CACHE = `dtt-data-${VERSION}`;
 const KNOWN_CACHES = [STATIC_CACHE, DATA_CACHE];

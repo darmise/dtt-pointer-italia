@@ -1,3 +1,4 @@
+import { signalBars } from '../core/radio.js';
 // Formattazione dei testi mostrati in interfaccia. Nessuna funzione qui produce HTML:
 // chi usa i risultati in innerHTML deve passarli da escapeHtml().
 
@@ -74,11 +75,7 @@ export function formatKm(km) {
   return km >= 100 ? KM_LONG.format(km) : KM.format(km);
 }
 
-/** Indice 0-100 -> 1..4 tacche. */
-export function signalBars(score) {
-  if (!Number.isFinite(score)) return 0;
-  return Math.max(1, Math.min(4, Math.ceil(score / 25)));
-}
+export { signalBars };
 
 export function signalMeterHtml(score) {
   const bars = signalBars(score);

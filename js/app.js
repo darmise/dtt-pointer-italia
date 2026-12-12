@@ -13,21 +13,62 @@ import { renderAdvice } from './ui/advice.js';
 import { renderCompass, setCompassButtonVisible, setCompassNote, updateCompass } from './ui/compass.js';
 import { updateGpsBadge } from './ui/gpsBadge.js';
 import { renderLocationGate } from './ui/locationGate.js';
-import { hideCityPicker, renderCityBar, setCityBusy, setCityResults, setCityStatus, showCityPicker } from './ui/cityPicker.js';
+import { fillBarsOptions, fillRadiusOptions, hideCityPicker, renderCityBar, setCityBusy, setCityResults, setCityStatus, setPickerMinBars, setPickerRadius, showCityPicker } from './ui/cityPicker.js';
 import { renderTowerList } from './ui/towerList.js';
 import { renderChannels } from './ui/channels.js';
 import { openSensors, parseCoordinates, renderSensors, updateSensors } from './ui/sensors.js';
+
+// Distanza massima scelta dall'utente (si ricorda): gli impianti oltre questa distanza non compaiono.
+const RADIUS_KEY = 'dtt.maxKm';
+function readSavedRadius() {
+  try {
+    const km = Number(localStorage.getItem(RADIUS_KEY));
+    if (CONFIG.calc.distanceOptionsKm.includes(km)) return km;
+  } catch {
+    /* archiviazione non disponibile: si usa il valore predefinito */
+  }
+  return CONFIG.calc.maxTowerDistanceKm;
+}
+function saveRadius(km) {
+  try {
+    localStorage.setItem(RADIUS_KEY, String(km));
+  } catch {
+    /* modalità privata: la scelta vale solo per questa sessione */
+  }
+}
+
+// Tacche minime di segnale per comparire nell'elenco (si ricorda).
+const BARS_KEY = 'dtt.minBars';
+function readSavedMinBars() {
+  try {
+    const n = Number(localStorage.getItem(BARS_KEY));
+    if (CONFIG.calc.minBarsOptions.includes(n)) return n;
+  } catch {
+    /* archiviazione non disponibile */
+  }
+  return 1;
+}
+function saveMinBars(n) {
+  try {
+    localStorage.setItem(BARS_KEY, String(n));
+  } catch {
+    /* modalità privata */
+  }
+}
 
 const store = createStore({
   gps: { state: 'waiting', accuracy: null, message: null },
   userPos: null,
   radiusKm: null,
+  maxKm: readSavedRadius(),
+  minBars: readSavedMinBars(),
+  belowMinBars: 0,
   towers: [],
   selectedId: null,
   heading: null,
   los: { state: 'idle' },
-  // ordinamento: visibilità e poi vicinanza (predefinito) oppure solo vicinanza
-  sortMode: 'visibility',
+  // ordinamento: segnale (tacche), poi visuale, poi distanza (predefinito) oppure solo distanza
+  sortMode: 'signal',
   ranking: null,
   rankingPending: false,
   userPicked: false,
@@ -131,7 +172,7 @@ function applyNearby(data, pending) {
   const keepPicked = userPicked && data.towers.some((t) => t.id === selectedId);
   const keep = keepPicked ? selectedId : visible[0]?.id ?? null;
 
-  store.set({ towers: data.towers, radiusKm: data.radiusKm, ranking: data.ranking, rankingPending: pending, selectedId: keep });
+  store.set({ towers: data.towers, radiusKm: data.radiusKm, belowMinBars: data.belowMinBars ?? 0, ranking: data.ranking, rankingPending: pending, selectedId: keep });
 }
 
 /**
@@ -154,7 +195,7 @@ async function recompute({ onlyRanking = false } = {}) {
     if (onlyRanking) {
       store.set({ rankingPending: true });
     } else {
-      const first = await fetchNearby(userPos.lat, userPos.lon, { visibility: false, signal });
+      const first = await fetchNearby(userPos.lat, userPos.lon, { visibility: false, sort: store.get().sortMode, maxKm: store.get().maxKm, minBars: store.get().minBars, signal });
       losKey = null;
       store.set({ los: { state: 'loading' } });
       applyNearby(first, true);
@@ -163,6 +204,8 @@ async function recompute({ onlyRanking = false } = {}) {
     const second = await fetchNearby(userPos.lat, userPos.lon, {
       visibility: true,
       sort: store.get().sortMode,
+      maxKm: store.get().maxKm,
+      minBars: store.get().minBars,
       signal
     });
     applyNearby(second, false);
@@ -257,6 +300,8 @@ function bindRendering() {
     const tower = selectedTower(s);
 
     if (s.gps !== prev.gps) updateGpsBadge(s.gps);
+    if (s.maxKm !== prev.maxKm) $('radius-select').value = String(s.maxKm);
+    if (s.minBars !== prev.minBars) $('bars-select').value = String(s.minBars);
 
     const sensorsKey = [s.positionSource, s.headingSource, s.coarseFix?.accuracy, s.pickMode, s.permission, s.gps.state, s.gpsErrorKind, s.gpsRequested, Boolean(s.lastFix)].map(String).join('|');
     if (sensorsKey !== prev.sensorsKey || s.heading !== prev.heading) refreshSensors();
@@ -271,6 +316,8 @@ function bindRendering() {
       s.radiusKm !== prev.radiusKm ||
       s.rankingPending !== prev.rankingPending ||
       s.sortMode !== prev.sortMode ||
+      s.minBars !== prev.minBars ||
+      s.belowMinBars !== prev.belowMinBars ||
       waitingFor !== prev.waitingFor ||
       hasPosition !== prev.hasPosition
     ) {
@@ -285,7 +332,10 @@ function bindRendering() {
         hiddenObstructed: view.hidden,
         showObstructed: s.showObstructed,
         allObstructed: view.allObstructed,
-        onToggleObstructed: toggleObstructed
+        onToggleObstructed: toggleObstructed,
+        minBars: s.minBars,
+        belowMinBars: s.belowMinBars,
+        onLowerMinBars: () => setMinBars(1)
       });
     }
 
@@ -316,6 +366,9 @@ function bindRendering() {
       waitingFor,
       hasPosition,
       radiusKm: s.radiusKm,
+      maxKm: s.maxKm,
+      minBars: s.minBars,
+      belowMinBars: s.belowMinBars,
       selectedId: s.selectedId,
       tower,
       los: s.los,
@@ -598,11 +651,12 @@ function updateRegionNotices(requestedIds) {
 
 /** Se la posizione è vicina a regioni non ancora caricate (es. ci si è spostati lontano dalla città scelta), le scarica. */
 async function ensureRegionsForPosition(pos, signal) {
-  const wanted = regionsNear(pos.lat, pos.lon, CONFIG.calc.maxTowerDistanceKm);
+  const maxKm = store.get().maxKm;
+  const wanted = regionsNear(pos.lat, pos.lon, maxKm);
   const toLoad = wanted.filter((id) => !isRegionLoaded(id) && !hasRegionFailed(id));
   if (toLoad.length === 0) return;
   await ensureRegions(toLoad, { signal });
-  updateRegionNotices([...new Set([...(store.get().city ? regionsToLoad(store.get().city.regionId, store.get().city, CONFIG.calc.maxTowerDistanceKm) : []), ...wanted])]);
+  updateRegionNotices([...new Set([...(store.get().city ? regionsToLoad(store.get().city.regionId, store.get().city, maxKm) : []), ...wanted])]);
   await renderDataInfo();
 }
 
@@ -630,9 +684,53 @@ function saveCity(city) {
   }
 }
 
-const cityHandlers = { onSearch: searchCity, onPick: pickCity, onPickRegion: pickRegion };
+const cityHandlers = {
+  onSearch: searchCity,
+  onPick: pickCity,
+  onPickRegion: pickRegion,
+  onRadius: (km) => setMaxKm(km),
+  onMinBars: (n) => setMinBars(n),
+  barsOptions: CONFIG.calc.minBarsOptions,
+  get minBars() {
+    return store.get().minBars;
+  },
+  radiusOptions: CONFIG.calc.distanceOptionsKm,
+  get radius() {
+    return store.get().maxKm;
+  }
+};
+
+/** Cambia le tacche minime: nessun file da scaricare, si ricalcola solo l'elenco. */
+function setMinBars(n) {
+  if (!CONFIG.calc.minBarsOptions.includes(n) || n === store.get().minBars) return;
+  saveMinBars(n);
+  store.set({ minBars: n, userPicked: false });
+  setPickerMinBars(n);
+  recompute();
+}
+
+/** Cambia la distanza massima: scarica le regioni che servono col nuovo raggio e ricalcola l'elenco. */
+async function setMaxKm(km) {
+  if (!CONFIG.calc.distanceOptionsKm.includes(km) || km === store.get().maxKm) return;
+  saveRadius(km);
+  store.set({ maxKm: km, userPicked: false });
+  setPickerRadius(km);
+  const { city, regionsStatus, userPos } = store.get();
+  if (!city || regionsStatus !== 'ready') return; // vale dal prossimo caricamento
+  const ids = [...new Set([...regionsToLoad(city.regionId, city, km), ...(userPos ? regionsNear(userPos.lat, userPos.lon, km) : [])])];
+  const toLoad = ids.filter((id) => !isRegionLoaded(id) && !hasRegionFailed(id));
+  if (toLoad.length) {
+    await ensureRegions(toLoad);
+    await renderDataInfo();
+  }
+  updateRegionNotices(ids);
+  renderNotices();
+  recompute();
+}
 
 function openCityPicker() {
+  setPickerRadius(store.get().maxKm);
+  setPickerMinBars(store.get().minBars);
   renderCityBar(null);
   setCityResults([]);
   setCityStatus('');
@@ -684,7 +782,7 @@ function pickRegion(regionId) {
 
 /** Scarica la regione della città e le confinanti abbastanza vicine, poi calcola gli impianti. */
 async function loadCity(city, { silent = false } = {}) {
-  const ids = regionsToLoad(city.regionId, city, CONFIG.calc.maxTowerDistanceKm);
+  const ids = regionsToLoad(city.regionId, city, store.get().maxKm);
   const names = ids.map((id) => REGIONS_BY_ID.get(id).name);
 
   store.set({ city, regionsStatus: 'loading' });
@@ -768,6 +866,13 @@ export async function startApp() {
   });
 
   // La richiesta del GPS parte subito, senza aspettare il download dei dati degli impianti.
+  const radiusSelect = $('radius-select');
+  fillRadiusOptions(radiusSelect, CONFIG.calc.distanceOptionsKm, store.get().maxKm);
+  radiusSelect.addEventListener('change', () => setMaxKm(Number(radiusSelect.value)));
+  const barsSelect = $('bars-select');
+  fillBarsOptions(barsSelect, CONFIG.calc.minBarsOptions, store.get().minBars);
+  barsSelect.addEventListener('change', () => setMinBars(Number(barsSelect.value)));
+
   startLocation();
 
   const simulated = simulatedFromUrl();

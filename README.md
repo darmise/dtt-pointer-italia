@@ -1,8 +1,8 @@
 # DTT Pointer Italia
 
 Web app (PWA) per puntare l'antenna del digitale terrestre. Chiede il comune di riferimento, usa GPS e bussola
-del telefono, elenca gli impianti entro 50 km in linea d'aria (anche di regioni diverse) e li ordina per
-**visuale libera** e poi per **vicinanza**. Per ogni impianto mostra canali, mux, frequenze, potenza e polarizzazione.
+del telefono, elenca gli impianti entro la distanza massima scelta (50 km all'inizio, anche di regioni diverse) e li
+ordina per **segnale** (le tacche), poi per **visuale libera** e infine per **distanza**. Per ogni impianto mostra canali, mux, frequenze, potenza e polarizzazione.
 
 Il sito è **statico**: nessun server, nessun backend. Gira su GitHub Pages. Tutto il calcolo
 (distanze, azimut, stima del segnale, verifica degli ostacoli) avviene nel browser. La posizione non viene salvata; per la verifica della visuale le coordinate dei punti lungo il percorso vengono richieste a Open-Meteo.
@@ -54,12 +54,20 @@ L'app non scarica un unico dataset: ogni regione ha il suo file, **denominato co
 - **Identificativi:** `valle-d-aosta, piemonte, lombardia, trentino-alto-adige, veneto, friuli-venezia-giulia, liguria, emilia-romagna, toscana, umbria, marche, lazio, abruzzo, molise, campania, puglia, basilicata, calabria, sicilia, sardegna`.
 - **Formato:** lo stesso del dataset precedente: `{ meta, towers: [{ id, name, lat, lon, alt, antennaHeight?, channels: [...] }] }`. Gli id possono ripartire da 1 in ogni file: l'app li rende unici.
 
+## Distanza massima, segnale minimo e ordine dell'elenco
+
+- **Distanza massima:** la scheda "Dove sei?" la chiede (10, 20, 30, 40, 50, 60, 80 o 100 km; all'inizio 50) e si può cambiare in ogni momento sopra l'elenco. La scelta viene ricordata. Con una distanza maggiore l'app scarica anche le regioni che servono. Le opzioni stanno in `js/config.js` (`distanceOptionsKm`).
+- **Segnale minimo:** anche questo si sceglie nella scheda "Dove sei?" e sopra l'elenco: "Qualsiasi" (predefinito), 2, 3 o 4 tacche. Gli impianti con meno tacche non compaiono, e una nota dice quanti sono nascosti, con il pulsante "Mostra tutti". Il filtro si applica prima del calcolo della visuale. Le opzioni sono in `js/config.js` (`minBarsOptions`). Se sei in una zona con poco segnale, il minimo alto può lasciare l'elenco vuoto: l'app lo dice.
+- **Ordine:** 1) le **tacche di segnale** (da 4 a 1, sono le stesse mostrate in ogni riga: stima dalla potenza ERP e dalla distanza); 2) a parità di tacche, la **visuale** (libera, al limite, non valutabile, ostacolata); 3) a parità, la **distanza minore**. Il pulsante "Solo distanza" lo sostituisce con il solo ordine per distanza.
+- **Valutazione della visuale:** si calcola per i 30 migliori candidati secondo questo ordine, non per i 30 più vicini.
+- Le tacche sono una stima grezza (non considerano rilievi né il diagramma d'antenna): servono a confrontare gli impianti, non a misurare il segnale.
+
 ## Come si scelgono i file da scaricare
 
 1. **Al primo avvio** l'app chiede il comune di riferimento (o, in alternativa, la regione da un elenco) e lo ricorda. "Cambia" nella barra *Zona* lo modifica.
-2. Dal comune ricava la **regione** e le **regioni confinanti** che arrivano entro 50 km più un margine di 10 km. Scarica solo quei file. La Sardegna non ha confinanti. Le regioni sono approssimate con riquadri, quindi vicino a un confine può essere scaricato un file in più, mai uno in meno.
-3. Sugli impianti scaricati si applica il **filtro sulla distanza** (50 km in linea d'aria dalla posizione GPS).
-4. Per quelli che rientrano si calcola la **visibilità**, che è l'ultimo filtro: gli impianti con un ostacolo sul percorso sono nascosti, con un pulsante *Mostra*. Se tutti sono ostacolati l'app li mostra comunque e lo dice.
+2. Dal comune ricava la **regione** e le **regioni confinanti** che arrivano entro la distanza massima più un margine di 10 km. Scarica solo quei file. La Sardegna non ha confinanti. Le regioni sono approssimate con riquadri, quindi vicino a un confine può essere scaricato un file in più, mai uno in meno.
+3. Sugli impianti scaricati si applica il **filtro sulla distanza**: la distanza massima in linea d'aria dalla posizione GPS, scelta dall'utente. Poi il **filtro sul segnale** (tacche minime scelte).
+4. Per quelli che rientrano in entrambi si calcola la **visibilità**, che è l'ultimo filtro: gli impianti con un ostacolo sul percorso sono nascosti, con un pulsante *Mostra*. Se tutti sono ostacolati l'app li mostra comunque e lo dice.
 5. Se il GPS indica che sei vicino a una regione non ancora scaricata (ti sei spostato lontano dalla città scelta), l'app scarica anche quella.
 
 Se un file manca, l'app lo segnala ("Dati non disponibili per: ...") e usa le altre regioni. Se manca quello della regione scelta, resta nella schermata della scelta con un messaggio.
@@ -78,10 +86,10 @@ L'app riverifica i file a ogni apertura (non li riscarica se invariati), quindi 
 ## Come funziona
 
 - **Impianti:** i file delle regioni scelte vengono scaricati una volta e tenuti in cache. Ogni impianto riunisce tutti i suoi canali.
-- **Raggio:** tutti gli impianti entro 50 km, senza limiti di regione. Se non ce ne sono lo dice, senza mostrare impianti più lontani.
+- **Raggio:** tutti gli impianti entro la distanza massima scelta, senza limiti di regione. Se non ce ne sono lo dice, senza mostrare impianti più lontani.
 - **Visuale libera:** si scaricano le quote del terreno lungo la linea fra te e l'impianto da
   [Open-Meteo](https://open-meteo.com/en/docs/elevation-api) (con [Open-Elevation](https://open-elevation.com/) come ripiego) e si controlla
-  se un rilievo, tenuto conto di curvatura terrestre e zona di Fresnel, interrompe il percorso. Si valutano i 30 impianti più vicini
+  se un rilievo, tenuto conto di curvatura terrestre e zona di Fresnel, interrompe il percorso. Si valutano i 30 migliori candidati
   con una sola richiesta. Se il servizio non risponde l'elenco resta ordinato per distanza e l'app lo dice.
 - **Limiti:** le quote hanno una risoluzione di circa 90 m e non includono edifici e alberi; l'altezza dell'antenna sul traliccio
   non è nei dati AGCOM e si assume 40 m; la qualità del segnale è una stima, non una misura. Verifica sempre sul posto.

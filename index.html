@@ -76,9 +76,17 @@
             <span id="tower-count" class="muted">0 impianti</span>
           </div>
           <div id="sort-control" class="sort hidden" role="group" aria-label="Ordinamento degli impianti">
-            <button type="button" data-sort="visibility" aria-pressed="true" class="is-on">Visibilità e vicinanza</button>
-            <button type="button" data-sort="distance" aria-pressed="false">Solo vicinanza</button>
+            <button type="button" data-sort="signal" aria-pressed="true" class="is-on">Segnale e visuale</button>
+            <button type="button" data-sort="distance" aria-pressed="false">Solo distanza</button>
           </div>
+          <label class="radius-row" for="radius-select">
+            <span>Distanza massima dall'impianto</span>
+            <select id="radius-select" class="city-select radius-select"></select>
+          </label>
+          <label class="radius-row" for="bars-select">
+            <span>Segnale minimo</span>
+            <select id="bars-select" class="city-select radius-select"></select>
+          </label>
           <p id="ranking-note" class="ranking-note hidden" role="status"></p>
           <div id="towers-list" class="tower-list"></div>
         </section>
