@@ -31,7 +31,7 @@ const VIS_LABEL = {
 };
 
 function flagsHtml(t, recommended) {
-  const vis = t.visibility && VIS_LABEL[t.visibility.status];
+  const vis = t.visibility && (t.visibility.error ? ['dim', 'Visuale non verificata'] : VIS_LABEL[t.visibility.status]);
   if (!vis && !recommended) return '';
   const [tone, label] = vis ?? [];
   const obstruction =
@@ -85,7 +85,8 @@ export function renderTowerList(
     onToggleObstructed = null,
     minBars = 1, // tacche minime scelte dall'utente
     belowMinBars = 0, // impianti entro il raggio nascosti perché con meno tacche
-    onLowerMinBars = null
+    onLowerMinBars = null,
+    onRetryVisibility = null
   } = {}
 ) {
   lastArgs = {
@@ -96,7 +97,7 @@ export function renderTowerList(
   $('towers-title').textContent = radiusKm ? `Impianti entro ${radiusKm} km` : 'Impianti vicini';
   $('tower-count').textContent = towers.length === 1 ? '1 impianto' : `${towers.length} impianti`;
 
-  renderSortControls({ ranking, sortMode, pending, hasTowers: towers.length > 0, onSortChange, radiusKm });
+  renderSortControls({ ranking, sortMode, pending, hasTowers: towers.length > 0, onSortChange, radiusKm, onRetryVisibility });
 
   if (!bound) {
     container.addEventListener('click', (event) => {
@@ -186,6 +187,7 @@ function obstructedNoteHtml({ hiddenObstructed, showObstructed, allObstructed })
 /* ---------- Scelta dell'ordinamento e nota sullo stato del calcolo ---------- */
 
 let sortBound = false;
+let retryVisibility = null;
 
 function rankingNote({ ranking, sortMode, pending, radiusKm }) {
   const r = radiusKm ?? 50;
@@ -194,6 +196,10 @@ function rankingNote({ ranking, sortMode, pending, radiusKm }) {
     return `Visuale non verificabile (${ranking.error}): ordino ${sortMode === 'signal' ? 'per segnale e distanza' : 'per distanza'}.`;
   }
   if (!ranking?.visibilityComputed) return '';
+  if (ranking.failed > 0) {
+    const n = ranking.failed === 1 ? '1 impianto' : `${ranking.failed} impianti`;
+    return `Visuale non verificata per ${n}: ${ranking.failedReason}.`;
+  }
   const base =
     sortMode === 'signal'
       ? `Entro ${r} km, senza ostacoli sul percorso: prima il segnale più forte (le tacche), poi la visuale, a parità il più vicino.`
@@ -201,12 +207,21 @@ function rankingNote({ ranking, sortMode, pending, radiusKm }) {
   return ranking.simulated ? `${base} Terreno simulato: valori dimostrativi.` : base;
 }
 
-function renderSortControls({ ranking, sortMode, pending, hasTowers, onSortChange, radiusKm }) {
+function renderSortControls({ ranking, sortMode, pending, hasTowers, onSortChange, radiusKm, onRetryVisibility }) {
   const box = $('sort-control');
   const note = $('ranking-note');
   box.classList.toggle('hidden', !hasTowers);
   note.classList.toggle('hidden', !hasTowers);
   note.textContent = rankingNote({ ranking, sortMode, pending, radiusKm });
+  retryVisibility = onRetryVisibility;
+  if ((ranking?.failed > 0 || ranking?.error) && !pending && onRetryVisibility) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn-ghost los-retry';
+    button.dataset.retryVisibility = '';
+    button.textContent = 'Riprova';
+    note.append(' ', button);
+  }
   note.classList.toggle('is-pending', Boolean(pending));
 
   for (const button of box.querySelectorAll('[data-sort]')) {
@@ -218,6 +233,9 @@ function renderSortControls({ ranking, sortMode, pending, hasTowers, onSortChang
     box.addEventListener('click', (event) => {
       const button = event.target.closest('[data-sort]');
       if (button) lastArgs.onSortChange?.(button.dataset.sort);
+    });
+    note.addEventListener('click', (event) => {
+      if (event.target.closest('[data-retry-visibility]')) retryVisibility?.();
     });
     sortBound = true;
   }

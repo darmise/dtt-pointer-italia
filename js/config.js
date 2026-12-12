@@ -28,6 +28,7 @@ export const CONFIG = {
     maxTowerDistanceKm: 50, // distanza massima predefinita: l'utente la sceglie (vedi distanceOptionsKm)
     distanceOptionsKm: [10, 20, 30, 40, 50, 60, 80, 100],
     minBarsOptions: [1, 2, 3, 4], // tacche minime per comparire nell'elenco (1 = tutti)
+    losGroupSize: 6, // impianti per richiesta altimetrica: un guasto del servizio colpisce solo il gruppo
     maxVisibilityTowers: 30, // impianti più vicini di cui si calcola la visuale per ordinare l'elenco
     rxAntennaHeightM: 8,
     defaultTxAntennaHeightM: 40,

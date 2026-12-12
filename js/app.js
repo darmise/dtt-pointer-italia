@@ -254,6 +254,12 @@ const losCache = new Map();
 let losAbort = null;
 let losKey = null;
 
+/** Ritenta la visuale dell'impianto scelto (dopo un errore di rete o del servizio delle quote). */
+function retryLineOfSight() {
+  losKey = null;
+  requestLineOfSight();
+}
+
 async function requestLineOfSight() {
   const state = store.get();
   const tower = selectedTower(state);
@@ -279,14 +285,15 @@ async function requestLineOfSight() {
   try {
     const result = await fetchLineOfSight(userPos.lat, userPos.lon, tower.id, { signal: controller.signal });
     const los = { state: 'done', ...result };
-    losCache.set(key, los);
-    if (key === losKey) store.set({ los });
+    if (result.error) losKey = null; // lettura del terreno fallita: non si memorizza, si può ritentare
+    else losCache.set(key, los);
+    if (key === losKey || result.error) store.set({ los });
   } catch (err) {
     if (err?.name === 'AbortError') return;
     console.error(err);
     if (key === losKey) {
       losKey = null; // consente un nuovo tentativo al prossimo fix utile
-      store.set({ los: { state: 'error' } });
+      store.set({ los: { state: 'error', message: err?.message ?? null } });
     }
   }
 }
@@ -335,12 +342,13 @@ function bindRendering() {
         onToggleObstructed: toggleObstructed,
         minBars: s.minBars,
         belowMinBars: s.belowMinBars,
-        onLowerMinBars: () => setMinBars(1)
+        onLowerMinBars: () => setMinBars(1),
+        onRetryVisibility: () => recompute()
       });
     }
 
     if (tower !== prev.tower || s.los !== prev.los || s.towers !== prev.towers) {
-      renderAdvice($('advice-text'), { tower, los: s.los, hasPosition, radiusKm: s.radiusKm ?? 50 });
+      renderAdvice($('advice-text'), { tower, los: s.los, hasPosition, radiusKm: s.radiusKm ?? 50, onRetry: retryLineOfSight });
     }
 
     if (tower !== prev.tower) renderChannels(tower);

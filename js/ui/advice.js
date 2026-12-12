@@ -14,7 +14,10 @@ function losBlock(los) {
       return {
         tone: 'dim',
         title: 'Visuale non verificabile',
-        detail: 'I dati di altitudine non sono raggiungibili. Riprova tra poco.'
+        detail: los.message
+          ? `Non riesco a leggere l’altitudine del terreno: ${los.message}.`
+          : 'I dati di altitudine non sono raggiungibili.',
+        retry: true
       };
     case 'done':
       break;
@@ -46,12 +49,15 @@ function losBlock(los) {
       };
     }
     default:
+      if (los.error) {
+        return { tone: 'dim', title: 'Visuale non verificata', detail: `Non sono riuscito a leggere il terreno lungo il percorso: ${los.error}.`, note, retry: true };
+      }
       return { tone: 'dim', title: 'Visuale non valutabile', detail: 'Il profilo del terreno non è sufficiente.', note };
   }
 }
 
 /** Ricostruisce sempre l'intero contenuto: niente accodamenti, niente risposte vecchie. */
-export function renderAdvice(element, { tower, los, hasPosition = false, radiusKm = 50 }) {
+export function renderAdvice(element, { tower, los, hasPosition = false, radiusKm = 50, onRetry = null }) {
   if (!tower) {
     element.innerHTML = `<p class="pick-empty">${escapeHtml(
       hasPosition ? `Nessun impianto trovato entro ${radiusKm} km dalla tua posizione.` : IDLE_TEXT
@@ -86,9 +92,11 @@ export function renderAdvice(element, { tower, los, hasPosition = false, radiusK
                <p class="los-title">${escapeHtml(block.title)}</p>
                <p class="los-detail">${escapeHtml(block.detail)}</p>
                ${block.note ? `<p class="los-note">${escapeHtml(block.note)}</p>` : ''}
+               ${block.retry && onRetry ? '<button type="button" class="btn-ghost los-retry" data-retry-los>Riprova</button>' : ''}
              </div>
            </div>`
         : ''
     }
   `;
+  element.querySelector('[data-retry-los]')?.addEventListener('click', () => onRetry?.());
 }

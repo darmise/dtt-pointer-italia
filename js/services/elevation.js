@@ -9,8 +9,33 @@ export class ElevationError extends Error {
   }
 }
 
-const isValid = (values, expected) =>
-  Array.isArray(values) && values.length === expected && values.every((v) => typeof v === 'number' && Number.isFinite(v));
+/**
+ * Controlla la risposta e sistema le celle senza dato (null/NaN: tipicamente mare o zone non coperte): valgono 0 m,
+ * il livello del mare. Se mancano più del 30% dei valori (o tutti) la risposta non è affidabile. Restituisce null se non valida.
+ */
+export function cleanElevations(values, expected, maxMissing = 0.3) {
+  if (!Array.isArray(values) || values.length !== expected) return null;
+  let missing = 0;
+  const out = values.map((v) => {
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    missing++;
+    return 0;
+  });
+  const limit = Math.max(1, Math.floor(expected * maxMissing)); // almeno 1 ammesso anche nelle richieste piccole
+  return missing <= limit && missing < expected ? out : null;
+}
+
+/** Riprova una volta le richieste fallite per cause passeggere (rete, limite di richieste, errori del servizio). */
+async function withRetry(fn, { retryDelayMs, signal }) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err?.name === 'AbortError' || signal?.aborted || !(err instanceof ElevationError)) throw err;
+    const wait = /limite di richieste/.test(err.message) ? Math.max(retryDelayMs, 1500) : retryDelayMs;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    return fn();
+  }
+}
 
 function* chunks(items, size) {
   for (let i = 0; i < items.length; i += size) yield items.slice(i, i + size);
@@ -90,18 +115,21 @@ export class OpenMeteoElevation {
   simulated = false;
   static MAX_POINTS = 100; // limite per richiesta dell'API
 
-  constructor(getJson = fetchJson) {
+  constructor(getJson = fetchJson, { retryDelayMs = 600 } = {}) {
     this.getJson = getJson;
+    this.retryDelayMs = retryDelayMs;
   }
 
   async fetch(points, { signal } = {}) {
-    const parts = await mapPool([...chunks(points, OpenMeteoElevation.MAX_POINTS)], CONFIG.calc.elevationConcurrency, async (chunk) => {
-      const lat = chunk.map((p) => p.lat.toFixed(5)).join(',');
-      const lon = chunk.map((p) => p.lon.toFixed(5)).join(',');
-      const body = await this.getJson(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`, { signal });
-      if (!isValid(body?.elevation, chunk.length)) throw new ElevationError('Risposta open-meteo non valida');
-      return body.elevation;
-    }, signal);
+    const parts = await mapPool([...chunks(points, OpenMeteoElevation.MAX_POINTS)], CONFIG.calc.elevationConcurrency, (chunk) =>
+      withRetry(async () => {
+        const lat = chunk.map((p) => p.lat.toFixed(5)).join(',');
+        const lon = chunk.map((p) => p.lon.toFixed(5)).join(',');
+        const body = await this.getJson(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`, { signal });
+        const values = cleanElevations(body?.elevation, chunk.length);
+        if (!values) throw new ElevationError('risposta di Open-Meteo non valida o con troppi dati mancanti');
+        return values;
+      }, { retryDelayMs: this.retryDelayMs, signal }), signal);
     return parts.flat();
   }
 }
@@ -111,21 +139,24 @@ export class OpenElevation {
   simulated = false;
   static MAX_POINTS = 200;
 
-  constructor(getJson = fetchJson) {
+  constructor(getJson = fetchJson, { retryDelayMs = 600 } = {}) {
     this.getJson = getJson;
+    this.retryDelayMs = retryDelayMs;
   }
 
   async fetch(points, { signal } = {}) {
     // Servizio pubblico più fragile: poche richieste in parallelo.
-    const parts = await mapPool([...chunks(points, OpenElevation.MAX_POINTS)], 2, async (chunk) => {
-      const body = await this.getJson('https://api.open-elevation.com/api/v1/lookup', {
-        body: { locations: chunk.map((p) => ({ latitude: p.lat, longitude: p.lon })) },
-        signal
-      });
-      const values = Array.isArray(body?.results) ? body.results.map((r) => r?.elevation) : null;
-      if (!isValid(values, chunk.length)) throw new ElevationError('Risposta open-elevation non valida');
-      return values;
-    }, signal);
+    const parts = await mapPool([...chunks(points, OpenElevation.MAX_POINTS)], 2, (chunk) =>
+      withRetry(async () => {
+        const body = await this.getJson('https://api.open-elevation.com/api/v1/lookup', {
+          body: { locations: chunk.map((p) => ({ latitude: p.lat, longitude: p.lon })) },
+          signal
+        });
+        const raw = Array.isArray(body?.results) ? body.results.map((r) => r?.elevation) : null;
+        const values = cleanElevations(raw, chunk.length);
+        if (!values) throw new ElevationError('risposta di Open-Elevation non valida o con troppi dati mancanti');
+        return values;
+      }, { retryDelayMs: this.retryDelayMs, signal }), signal);
     return parts.flat();
   }
 }
@@ -141,17 +172,17 @@ export class ChainedElevation {
   }
 
   async fetch(points, { signal } = {}) {
-    let lastError = new ElevationError('Nessun provider altimetrico disponibile');
+    const reasons = [];
     for (const provider of this.providers) {
       try {
         return await provider.fetch(points, { signal });
       } catch (err) {
         if (signal?.aborted) throw err; // annullato dall'utente: non è un guasto del provider
         console.warn(`Provider altimetrico ${provider.name} non disponibile:`, err?.message ?? err);
-        lastError = err instanceof ElevationError ? err : new ElevationError(err?.message ?? 'errore');
+        reasons.push(this.providers.length > 1 ? `${provider.name}: ${err?.message ?? 'errore'}` : err?.message ?? 'errore');
       }
     }
-    throw lastError;
+    throw new ElevationError(reasons.join('; ') || 'nessun servizio altimetrico disponibile');
   }
 }
 

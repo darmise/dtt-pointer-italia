@@ -4,7 +4,7 @@ import { CONFIG } from '../config.js';
 import { analyzeLineOfSight, buildSamplePoints } from '../core/los.js';
 import { rankTowers, rankedToApi } from '../core/towers.js';
 import { signalBars } from '../core/radio.js';
-import { ElevationError } from './elevation.js';
+import { ElevationError, mapPool } from './elevation.js';
 
 const C = CONFIG.calc;
 
@@ -22,6 +22,7 @@ export class NotFoundError extends Error {
 }
 
 const visibilitySummary = (los) => ({
+  ...(los.error ? { error: los.error } : {}),
   status: los.status,
   obstructionM: los.obstructionM,
   worstClearanceM: los.worstClearanceM,
@@ -81,6 +82,8 @@ export class PointerService {
       visibilityComputed: false,
       simulated: this.elevation.simulated,
       evaluated: 0,
+      failed: 0,
+      failedReason: null,
       error: null
     };
 
@@ -96,6 +99,9 @@ export class PointerService {
         }
         ranking.visibilityComputed = true;
         ranking.evaluated = results.size;
+        const failed = [...results.values()].filter((r) => r.error);
+        ranking.failed = failed.length; // impianti per cui il terreno non si è potuto leggere (ritentabili)
+        ranking.failedReason = failed[0]?.error ?? null;
         if (sort === 'signal') towers.sort(compareBySignal);
       } catch (err) {
         if (err?.name === 'AbortError') throw err;
@@ -147,21 +153,50 @@ export class PointerService {
 
     if (missing.length) {
       const plans = missing.map((tower) => ({ tower, samples: buildSamplePoints(lat, lon, tower.lat, tower.lon) }));
-      const flat = plans.flatMap((p) => p.samples);
-      const elevations = await this.elevation.fetch(flat, { signal }); // può lanciare ElevationError
-
-      let offset = 0;
-      for (const { tower, samples } of plans) {
-        const slice = elevations.slice(offset, offset + samples.length);
-        offset += samples.length;
-        const payload = this.analyze(tower, samples, slice);
-        this.cache.set(cacheKey(tower, lat, lon), payload);
-        results.set(String(tower.id), payload);
-      }
+      // Gruppi di pochi impianti: se il servizio delle quote fallisce su un gruppo, gli altri restano validi.
+      const groups = [];
+      for (let i = 0; i < plans.length; i += C.losGroupSize) groups.push(plans.slice(i, i + C.losGroupSize));
+      let succeeded = 0;
+      let lastError = null;
+      await mapPool(groups, 2, async (group) => {
+        try {
+          const elevations = await this.elevation.fetch(group.flatMap((p) => p.samples), { signal });
+          let offset = 0;
+          for (const { tower, samples } of group) {
+            const slice = elevations.slice(offset, offset + samples.length);
+            offset += samples.length;
+            const payload = this.analyze(tower, samples, slice);
+            this.cache.set(cacheKey(tower, lat, lon), payload);
+            results.set(String(tower.id), payload);
+          }
+          succeeded++;
+        } catch (err) {
+          if (err?.name === 'AbortError' || !(err instanceof ElevationError)) throw err;
+          lastError = err;
+          // Non si memorizza: al prossimo calcolo si riprova.
+          for (const { tower } of group) results.set(String(tower.id), this.failed(tower, err.message));
+        }
+      }, signal);
+      // Nulla è riuscito e non c'era nulla in cache: errore complessivo (l'elenco resta senza visuale).
+      if (succeeded === 0 && lastError && results.size === missing.length) throw lastError;
       while (this.cache.size > C.losCacheSize) this.cache.delete(this.cache.keys().next().value);
     }
 
     return results;
+  }
+
+  /** Esito per un impianto di cui non si è riusciti a leggere il terreno: 'unknown' con il motivo. */
+  failed(tower, message) {
+    return {
+      towerId: tower.id,
+      simulated: this.elevation.simulated,
+      provider: this.elevation.name,
+      status: 'unknown',
+      worstClearanceM: null,
+      obstacleDistanceKm: null,
+      obstructionM: 0,
+      error: message
+    };
   }
 
   analyze(tower, samples, elevations) {
