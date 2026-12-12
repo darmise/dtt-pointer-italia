@@ -31,7 +31,7 @@ function safeStorage() {
 }
 
 export const regionStore = new RegionDataStore({ baseUrl: DATA_URL, overrides: CONFIG.regionFiles, storage: safeStorage() });
-const service = new PointerService(regionStore, createProvider(terrainFromUrl()));
+const service = new PointerService(regionStore, createProvider(terrainFromUrl(), { storage: safeStorage() }));
 
 /** Scarica (se non già presenti) i file delle regioni indicate. { loaded: [id], missing: [{ id, error }] } */
 export function ensureRegions(ids, { signal } = {}) {

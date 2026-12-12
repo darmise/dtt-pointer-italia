@@ -33,9 +33,14 @@ export const CONFIG = {
     defaultTxAntennaHeightM: 40,
     kFactor: 4 / 3, // raggio terrestre effettivo
     fresnelFactor: 0.6, // frazione della 1a zona di Fresnel da tenere libera
+    // Il percorso utente-impianto si divide in settori di al massimo losSampleSpacingM metri: si legge la quota a ogni
+    // estremo di settore. Il modello del terreno ha celle di ~90 m, quindi scendere molto sotto non aggiunge precisione.
+    // 400 m = circa 4 celle del modello: una richiesta di quote più leggera, ma colline più strette di ~400 m possono sfuggire.
+    // 800 campioni a 400 m coprono fino a ~320 km, più di ogni distanza selezionabile (max 100 km).
     losMinSamples: 12,
-    losMaxSamples: 64,
-    losSampleSpacingKm: 2,
+    losMaxSamples: 800,
+    losSampleSpacingM: 400,
+    elevationConcurrency: 4, // richieste altimetriche in parallelo (il servizio gratuito ne accetta 600 al minuto)
     losCacheSize: 512,
     italyBounds: { minLat: 35.4, maxLat: 47.2, minLon: 6.5, maxLon: 18.7 },
     elevationTimeoutMs: 10000

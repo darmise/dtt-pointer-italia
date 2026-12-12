@@ -14,8 +14,9 @@ export function fresnelRadiusM(d1Km, d2Km, freqMhz) {
   return 17.31 * Math.sqrt((d1Km * d2Km) / ((freqMhz / 1000) * total));
 }
 
-export function sampleCount(distKm, minSamples = C.losMinSamples, maxSamples = C.losMaxSamples, spacingKm = C.losSampleSpacingKm) {
-  return Math.min(maxSamples, Math.max(minSamples, Math.ceil(distKm / spacingKm) + 1));
+/** Numero di punti per dividere `distKm` in settori lunghi al massimo `spacingM` metri (estremi inclusi). */
+export function sampleCount(distKm, spacingM = C.losSampleSpacingM, minSamples = C.losMinSamples, maxSamples = C.losMaxSamples) {
+  return Math.min(maxSamples, Math.max(minSamples, Math.ceil((distKm * 1000) / spacingM) + 1));
 }
 
 /** Punti da interrogare sul modello del terreno, con distanza progressiva dall'utente. */

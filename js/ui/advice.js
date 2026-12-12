@@ -38,7 +38,10 @@ function losBlock(los) {
       return {
         tone: 'bad',
         title: 'Ostacolo sul percorso',
-        detail: `Il terreno${where} supera la linea di vista di circa ${los.obstructionM} m. Prova un punto più alto o più aperto.`,
+        detail:
+          los.obstacleDistanceKm != null && los.obstacleDistanceKm < 0.5
+            ? `Il terreno${where} supera la linea di vista di circa ${los.obstructionM} m: è un ostacolo vicino, spesso basta alzare l’antenna o spostarla di qualche metro.`
+            : `Il terreno${where} supera la linea di vista di circa ${los.obstructionM} m. Prova un punto più alto o più aperto.`,
         note
       };
     }
