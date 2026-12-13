@@ -410,6 +410,7 @@ function setMode(mode, { simulatedPosition = null } = {}) {
   if (mode === 'sat') {
     hideCityPicker();
     renderCityBar(null);
+    $('data-source').textContent = 'non usati in modalità satellite';
     satKey = null;
     updateSatellite();
   } else {

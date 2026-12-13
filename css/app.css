@@ -446,7 +446,8 @@ ul { list-style: none; }
 .map-block { margin-top: 1.5rem; }
 .leaflet-container { font-family: var(--font); }
 
-
+.footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
+.footer p + p { margin-top: 0.25rem; }
 
 /* ---------- Schermi larghi: strumento a sinistra, dettagli a destra ---------- */
 
