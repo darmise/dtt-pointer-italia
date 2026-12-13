@@ -448,6 +448,11 @@ ul { list-style: none; }
 
 .footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
 .footer p + p { margin-top: 0.25rem; }
+.footer-data { margin-top: 0.5rem; }
+.footer-data summary { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; color: var(--ink-2); font-weight: 600; }
+.footer-data summary:hover { color: var(--accent); }
+.footer-data p { margin-top: 0.125rem; }
+body[data-mode="sat"] .footer-data p:first-of-type { display: none; }
 
 /* ---------- Schermi larghi: strumento a sinistra, dettagli a destra ---------- */
 
